@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-script: "Dancing Script", "Fraunces", Georgia, cursive;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-navy-950: #090d26;
+  --color-navy-900: #0f172a;
+  --color-violet-700: #5b21b6;
+  --color-violet-600: #6d28d9;
+  --color-violet-500: #7c3aed;
+  --color-indigo-600: #4f46e5;
+  --color-amber-600: #b45309;
+  --color-amber-500: #f59e0b;
+  --color-amber-400: #fbbf24;
+  --color-pearl-50: #f8fafc;
+  --color-pearl-100: #f1f5f9;
+  --color-pearl-200: #e2e8f0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f8fafc;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-sans);
+    text-wrap: balance;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #5b21b6;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dronePatrol {
+  0% {
+    transform: translate3d(-16px, 4px, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate3d(12px, -8px, 0) rotate(1.5deg);
+  }
+  50% {
+    transform: translate3d(30px, 2px, 0) rotate(2deg);
+  }
+  75% {
+    transform: translate3d(8px, 8px, 0) rotate(-1deg);
+  }
+  100% {
+    transform: translate3d(-16px, 4px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes rotorSpin {
+  0% {
+    transform: scaleX(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scaleX(0.22);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.92;
+  }
+}
+
+@keyframes floatSoft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drone-flight {
+  animation: dronePatrol 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rotorSpin 0.14s linear infinite;
+}
+
+.animate-float-soft {
+  animation: floatSoft 5.5s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 3.6s ease-in-out infinite;
+}
+
+.academic-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.academic-card:hover {
+  transform: translateY(-3px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.parchment-surface {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.parchment-band {
+  background: linear-gradient(90deg, #f1f5f9 0%, #f8fafc 50%, #f1f5f9 100%);
+}

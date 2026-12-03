@@ -10,6 +10,7 @@ import type {
 
 export const PROFILE = {
   name: 'Dr. Sunil Khilari',
+  brandLogoUrl: '/images/brand-logo.webp',
   domain: 'dr.sunilkhilari.co.in',
   domainHref: 'https://dr.sunilkhilari.co.in',
   tagline: 'Educator | Researcher | Technology Innovator',
@@ -35,11 +36,11 @@ export const PROFILE = {
   achievementsPdfUrl: '/assets/aistudio/Achievements_ccc7c687.pdf',
   teachingPdfUrl: '/assets/aistudio/Contribution_in_Teaching_d65dadbe.pdf',
   researchRegistryPdfUrl:
-    '/assets/aistudio/Research_Papers_Details_By_Dr.Sunil_Khilari_-2027_d2a9442d.pdf',
+    '/assets/aistudio/Research_Papers_Details_By_Dr.Sunil_Khilari_-2027__2__0022cc01.pdf',
   ugcCareProofPdfUrl:
     '/assets/aistudio/Screenshot_of_UGC_Care_Proof_edfdc229.pdf',
   grantsReconciliationNote:
-    'Itemized total across 11 verified consultancy and government-funded projects in the 2026 CV (₹68.54 lakh; earlier CV summary noted approx. ₹50 lakh prior to later grants).',
+    '₹52 Lakh core sponsored & institutional grant summary (itemized ledger reaches ₹68.54 lakh across all 11 consultancy & government-funded projects in the 2026 CV).',
 } as const;
 
 export const ACADEMIC_PROFILES: AcademicProfileItem[] = [
@@ -123,61 +124,84 @@ export const HERO_KPI_METRICS: ImpactMetric[] = [
     value: '13',
     numericTarget: 13,
     label: 'Patents Granted',
-    detail: '+11 published · India, UK, Germany, Australia',
+    detail: '10 Published · India, UK, Germany, Australia',
     accent: 'green',
   },
   {
     id: 'papers',
-    value: '76',
-    numericTarget: 76,
-    label: 'Research Papers',
-    detail: 'Scopus 19 · WoS 2 · UGC-CARE & Peer Reviewed',
+    value: '71',
+    numericTarget: 71,
+    label: 'Research Papers Published',
+    detail: 'Scopus 19 on top · 76 total in 2027 registry',
     accent: 'green',
   },
   {
     id: 'books',
-    value: '13',
-    numericTarget: 13,
+    value: '15',
+    numericTarget: 15,
     label: 'Books Published',
     detail: 'Nirali, Everest, Shroff, Scholar Press, SIPH',
     accent: 'green',
   },
   {
     id: 'grants',
-    value: '₹68 L',
-    numericTarget: 68,
-    prefix: '₹',
-    suffix: ' Lakh',
-    label: 'Research & Consultancy Grants',
-    detail: '11 itemized projects · AICTE, HPCL, MoRD, Govt. of MH',
+    value: '52 Lakhs',
+    numericTarget: 52,
+    suffix: ' Lakhs',
+    label: 'Research Project Grants',
+    detail: 'AICTE, HPCL, MoRD DDU-GKY, Govt. of Maharashtra',
     accent: 'green',
   },
+];
+
+export const FRONT_PAGE_REACH_STATS: Array<{
+  label: string;
+  value: string;
+  sublabel?: string;
+}> = [
+  { label: 'Patents Granted', value: '13 Nos.' },
+  { label: 'Patents Published', value: '10 Nos.' },
+  { label: 'Copyrights Registered', value: '6 Nos.' },
+  { label: 'Trademark Registered', value: '1 No.' },
+  { label: 'Research Papers Published', value: '71 Nos.', sublabel: '76 in Registry' },
+  { label: 'Books Published', value: '15 Nos.' },
+  { label: 'Research Project Grants', value: '52 Lakhs' },
+  { label: 'Awards Received', value: '8 Nos.' },
+  { label: 'Professional Bodies', value: '15 Nos.' },
+  { label: 'Certifications', value: '62 Nos.' },
+  { label: 'PhD Guided Scholars', value: '2 Nos.' },
+  { label: 'Invited Talks', value: '33 Nos.' },
+  { label: 'Seminars & Workshops', value: '40 Nos.' },
+  { label: 'Alumni Connect', value: '4,700' },
+  { label: 'Industry Connect', value: '65 Nos.' },
+  { label: 'S/W Dev Projects Led', value: '11 Nos.' },
+  { label: 'Students Placed', value: '61 Nos.' },
+  { label: 'Students Mentored', value: '1,740' },
 ];
 
 export const IMPACT_METRICS: ImpactMetric[] = [
   ...HERO_KPI_METRICS,
   {
     id: 'ip',
-    value: '6 + 2',
-    numericTarget: 8,
+    value: '6 + 1',
+    numericTarget: 7,
     label: 'Copyrights & Trademarks',
-    detail: 'Software copyrights & registered trademarks in India',
+    detail: '6 registered copyrights & 1 registered trademark in India',
     accent: 'gold',
   },
   {
     id: 'students',
-    value: '1,500+',
-    numericTarget: 1500,
-    suffix: '+',
-    label: 'Students Guided',
-    detail: 'Direct software engineering & research mentorship',
+    value: '1,740',
+    numericTarget: 1740,
+    label: 'Students Mentored on Projects',
+    detail: '11 software development projects led · 61 students placed',
     accent: 'gold',
   },
   {
     id: 'awards',
     value: '8',
     numericTarget: 8,
-    label: 'Major Honours',
+    label: 'Awards Received',
     detail: 'Including Faculty of the Year — LEAP 2025, UK',
     accent: 'gold',
   },

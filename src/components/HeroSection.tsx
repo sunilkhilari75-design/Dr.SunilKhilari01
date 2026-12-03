@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  Atom,
+  Award,
   BookOpen,
   Briefcase,
   CheckCircle2,
@@ -19,7 +21,11 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { ACADEMIC_PROFILES, PROFILE } from '../data/profile';
+import {
+  ACADEMIC_PROFILES,
+  FRONT_PAGE_REACH_STATS,
+  PROFILE,
+} from '../data/profile';
 import { useCountUpOnVisible } from '../hooks/useCountUpOnVisible';
 import type { NavSectionId } from '../types/portfolio';
 import { assetUrl } from '../utils/assetUrl';
@@ -37,15 +43,25 @@ interface HeroStatConfig {
 }
 
 const HERO_STATS: HeroStatConfig[] = [
-  { id: 'patents', target: 13, label: 'Patents Granted' },
-  { id: 'papers', target: 76, label: 'Research Papers' },
-  { id: 'books', target: 13, label: 'Books Published' },
+  {
+    id: 'patents',
+    target: 13,
+    label: 'Patents Granted',
+    tooltip: '13 Patents Granted · 10 Patents Published',
+  },
+  {
+    id: 'papers',
+    target: 71,
+    label: 'Research Papers Published',
+    tooltip: '71 Research Papers Published (76 total entries in 2027 registry)',
+  },
+  { id: 'books', target: 15, label: 'Books Published' },
   {
     id: 'grants',
-    target: 50,
-    suffix: '+ Lakhs',
-    label: 'Research Grants',
-    tooltip: '₹68.54 Lakh verified across 11 sponsored & consultancy projects',
+    target: 52,
+    suffix: ' Lakhs',
+    label: 'Research Project Grants',
+    tooltip: '₹52 Lakhs core grants (₹68.54 Lakh itemized across 11 projects)',
   },
 ];
 
@@ -240,6 +256,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 <span>View Profile</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('nobel-laureates')}
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#481525] border border-[#C69A58]/50 text-[#F8F5F0] text-xs sm:text-sm font-semibold shadow-xs hover:bg-[#641E32] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+              >
+                <Atom className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
+                <span>Interaction with Nobel Laureates</span>
+              </button>
             </div>
           </div>
 
@@ -421,7 +446,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     Ph.D. in Computer Application
                   </p>
                   <p className="text-[11.5px] text-slate-600 leading-snug">
-                    (Bharati Vidyapeeth University, Pune)
+                    Bharati Vidyapeeth University, Pune
                   </p>
                 </div>
 
@@ -431,7 +456,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#6D28D9] ring-2 ring-white"
                   />
                   <p className="text-xs font-bold text-[#0F172A]">
-                    MBA (Mkt.), MCA, B.Sc.
+                    MCA (Govt. College of Engineering)
+                  </p>
+                  <p className="text-[11.5px] text-slate-600 leading-snug">
+                    MBA (Mkt.) SPPU · B.Sc.
                   </p>
                 </div>
               </div>
@@ -467,15 +495,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
               <ul className="mt-4 space-y-2">
                 {[
-                  'Google & Microsoft Certified Educator',
-                  'Patent & Copyright Holder',
-                  'National & International Awards',
-                  'Research & Consultancy Projects',
-                  'Active Contributor to Academia',
+                  'Certified Microsoft Innovative Educator',
+                  'Google Certified Educator & Digital Teaching',
+                  "Innovation Ambassador: MoE's MIC (SIA2022163045)",
+                  'IIT Mumbai Awardee & ISTE Life Member',
+                  'Dilip Vengsarkar Cricket Academy Web App Lead',
                 ].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <li key={item} className="flex items-start gap-2 text-xs font-medium text-slate-700 leading-snug">
                     <CheckCircle2
-                      className="w-4 h-4 text-[#16A34A] shrink-0"
+                      className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -575,11 +603,148 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
       </div>
 
+      {/* Complete 18-Metric Academic Reach & Institutional Recognition Strip */}
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
+        <div className="rounded-2xl bg-white/95 border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.05)] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+            <div className="flex items-center gap-3.5">
+              <div className="hidden sm:block rounded-xl bg-white border border-slate-200 px-2.5 py-1 shadow-xs shrink-0">
+                <img
+                  src={assetUrl(PROFILE.brandLogoUrl)}
+                  alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
+                  width={760}
+                  height={428}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-12 w-auto object-contain block"
+                />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6D28D9]">
+                  Verified Academic, IP &amp; Mentorship Metrics
+                </p>
+                <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#0F172A]">
+                  Impact Across Research, Patents, Industry &amp; Student Success
+                </h2>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('nobel-laureates')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#481525] text-[#F8F5F0] text-xs font-semibold hover:bg-[#641E32] transition-colors self-start sm:self-auto shrink-0"
+            >
+              <Atom className="w-3.5 h-3.5 text-[#C69A58]" aria-hidden="true" />
+              <span>Interaction with Nobel Laureates</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <dl className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+            {FRONT_PAGE_REACH_STATS.map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5 hover:border-[#6D28D9]/40 transition-colors"
+              >
+                <dd className="font-extrabold text-base sm:text-lg text-[#0F172A] tabular-nums leading-tight">
+                  {stat.value}
+                </dd>
+                <dt className="mt-0.5 text-[11px] font-medium text-slate-600 leading-snug">
+                  {stat.label}
+                </dt>
+                {stat.sublabel && (
+                  <p className="mt-0.5 text-[10px] font-semibold text-[#6D28D9]">
+                    {stat.sublabel}
+                  </p>
+                )}
+              </div>
+            ))}
+          </dl>
+
+          {/* Institutional Emblems & Educator Credentials Bar */}
+          <div className="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+              <img
+                src={assetUrl('/images/profile-gallery/innovation-ambassador-seal.webp')}
+                alt="Innovation Ambassador MoE Innovation Cell MIC logo"
+                width={44}
+                height={44}
+                loading="lazy"
+                decoding="async"
+                className="w-11 h-11 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                  Innovation Ambassador
+                </p>
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  MoE&apos;s Innovation Cell (MIC) · ID {PROFILE.innovationAmbassadorId}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+              <img
+                src={assetUrl('/images/profile-gallery/award-iitb-frame.webp')}
+                alt="IIT Bombay Knowledge Tree Spoken Tutorial Award"
+                width={44}
+                height={44}
+                loading="lazy"
+                decoding="async"
+                className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                  IIT Bombay Awardee
+                </p>
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  Best Spoken Tutorial Promoting Award (FOSSEE)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+              <div
+                aria-hidden="true"
+                className="w-11 h-11 rounded-lg bg-[#481525] text-[#C69A58] border border-[#C69A58]/50 flex flex-col items-center justify-center shrink-0 font-bold leading-none"
+              >
+                <span className="text-[11px] tracking-wider">ISTE</span>
+                <span className="text-[8px] text-[#F8F5F0]/85 mt-0.5">LIFE</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                  ISTE Life Membership
+                </p>
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  Indian Society for Technical Education (LMISTE)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+              <div
+                aria-hidden="true"
+                className="w-11 h-11 rounded-lg bg-violet-50 border border-violet-200 text-[#6D28D9] flex items-center justify-center shrink-0"
+              >
+                <Award className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                  Global Digital Educator
+                </p>
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  Certified Microsoft Innovative &amp; Google Educator
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Bottom Contributions & Connect Ribbon matching Reference */}
       <div className="relative z-10 bg-white border-t border-slate-200/80">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
-          {/* Left Purple Pill + 4 Contribution Shortcut Links */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-4 w-full lg:w-auto">
+          {/* Left Purple Pill + Contribution Shortcut Links */}
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5 w-full lg:w-auto">
             <button
               type="button"
               onClick={() => onNavigate('publications')}
@@ -588,7 +753,18 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <span>My Contributions</span>
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-[13px] font-medium text-[#0F172A]">
+            <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-xs sm:text-[13px] font-medium text-[#0F172A]">
+              <button
+                type="button"
+                onClick={() => onNavigate('nobel-laureates')}
+                className="inline-flex items-center gap-1.5 text-[#481525] font-semibold hover:text-[#6D28D9] transition-colors py-1"
+              >
+                <Atom className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
+                <span>Nobel Laureates</span>
+              </button>
+
+              <span aria-hidden="true" className="hidden sm:inline text-slate-300">|</span>
+
               <button
                 type="button"
                 onClick={() => onNavigate('teaching')}

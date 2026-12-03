@@ -1,6 +1,7 @@
 import { ArrowUp, ExternalLink, Mail, Phone } from 'lucide-react';
 import { ACADEMIC_PROFILES, PROFILE } from '../data/profile';
 import type { NavSectionId } from '../types/portfolio';
+import { assetUrl } from '../utils/assetUrl';
 
 interface FooterProps {
   onNavigate: (sectionId: NavSectionId) => void;
@@ -19,13 +20,26 @@ export function Footer({ onNavigate }: FooterProps) {
     <footer className="bg-[#0F172A] text-[#F8FAFC] border-t-2 border-[#F59E0B]/70">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/15">
-          <div>
-            <p className="font-display font-bold text-xl text-[#F8FAFC]">
-              {PROFILE.name}
-            </p>
-            <p className="mt-1 font-display italic text-sm text-[#FBBF24]">
-              Associate Professor &amp; PhD Research Guide (SPPU) — {PROFILE.institutionShort}
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="rounded-xl bg-white px-3 py-1.5 shadow-sm border border-[#C69A58]/40 w-fit shrink-0">
+              <img
+                src={assetUrl(PROFILE.brandLogoUrl)}
+                alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
+                width={760}
+                height={428}
+                loading="lazy"
+                decoding="async"
+                className="h-12 sm:h-14 w-auto object-contain block"
+              />
+            </div>
+            <div>
+              <p className="font-display font-bold text-xl text-[#F8FAFC]">
+                {PROFILE.name}
+              </p>
+              <p className="mt-1 font-display italic text-sm text-[#FBBF24]">
+                Associate Professor &amp; PhD Research Guide (SPPU) — {PROFILE.institutionShort}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -71,6 +85,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <a href="#publications" onClick={(e) => handleLinkClick(e, 'publications')} className="hover:text-[#FBBF24] transition-colors">Publications</a>
             <a href="#teaching" onClick={(e) => handleLinkClick(e, 'teaching')} className="hover:text-[#FBBF24] transition-colors">Teaching</a>
             <a href="#achievements" onClick={(e) => handleLinkClick(e, 'achievements')} className="hover:text-[#FBBF24] transition-colors">Achievements</a>
+            <a href="#nobel-laureates" onClick={(e) => handleLinkClick(e, 'nobel-laureates')} className="hover:text-[#FBBF24] transition-colors">Nobel Laureates</a>
             <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-[#FBBF24] transition-colors">Gallery</a>
             <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="hover:text-[#FBBF24] transition-colors">Contact</a>
           </div>

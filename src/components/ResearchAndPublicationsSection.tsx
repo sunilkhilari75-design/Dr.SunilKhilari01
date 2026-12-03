@@ -166,11 +166,18 @@ function PatentsDonutChart() {
       </div>
 
       <p className="mt-4 text-center text-xs sm:text-[13px] font-bold text-[#4C1D95]">
-        13 granted · 11 published · 6 copyrights · 2 trademarks
+        13 granted · 10 published · 6 copyrights · 1+ trademarks
       </p>
     </div>
   );
 }
+
+const INDEXING_PRIORITY: Record<string, number> = {
+  Scopus: 0,
+  WoS: 1,
+  'UGC-CARE': 2,
+  'Peer Reviewed': 3,
+};
 
 export function ResearchAndPublicationsSection({
   activeTab,
@@ -210,7 +217,7 @@ export function ResearchAndPublicationsSection({
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredPublications = useMemo(() => {
-    return PUBLICATIONS_LIST.filter((pub) => {
+    const matched = PUBLICATIONS_LIST.filter((pub) => {
       const matchesTopic = selectedTopic === 'All' || pub.topic === selectedTopic;
       const matchesType =
         selectedPubType === 'All' || pub.pubType === selectedPubType;
@@ -234,6 +241,13 @@ export function ResearchAndPublicationsSection({
         matchesYear &&
         matchesQuery
       );
+    });
+
+    return [...matched].sort((a, b) => {
+      const rankA = INDEXING_PRIORITY[a.indexing ?? 'Peer Reviewed'] ?? 9;
+      const rankB = INDEXING_PRIORITY[b.indexing ?? 'Peer Reviewed'] ?? 9;
+      if (rankA !== rankB) return rankA - rankB;
+      return a.id - b.id;
     });
   }, [selectedTopic, selectedPubType, selectedIndexing, selectedYear, normalizedQuery]);
 
@@ -822,7 +836,7 @@ export function ResearchAndPublicationsSection({
 
                   <p className="text-xs text-[#475569] tabular-nums">
                     Showing {visiblePublications.length} of {filteredPublications.length}{' '}
-                    matching publications
+                    matching publications · <span className="font-semibold text-[#4C1D95]">Scopus on top</span>
                   </p>
                 </div>
               </div>

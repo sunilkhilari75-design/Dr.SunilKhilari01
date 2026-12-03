@@ -370,15 +370,18 @@ export function TeachingAndAchievementsSection() {
         </div>
       </section>
 
-      {/* Learning from Nobel Laureates */}
-      <section className="py-14 lg:py-20 bg-[#240B14] text-[#F8F5F0] border-b border-[#C69A58]/30">
+      {/* Interaction with Nobel Laureates */}
+      <section
+        id="nobel-laureates"
+        className="scroll-mt-20 py-14 lg:py-20 bg-[#240B14] text-[#F8F5F0] border-b border-[#C69A58]/30"
+      >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C69A58]">
-              IIIT Allahabad · Global Scientific Conclave
+              IIIT Allahabad · 6th Nobel Laureate Science Conclave
             </p>
             <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#F8F5F0]">
-              Learning from Nobel laureates
+              Interaction with Nobel Laureates
             </h2>
           </div>
 
@@ -853,6 +856,119 @@ export function TeachingAndAchievementsSection() {
                 </article>
               );
             })}
+          </div>
+
+          {/* Institutional Emblems, Educator Credentials & Featured Software Application Showcase */}
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <button
+              type="button"
+              onClick={() =>
+                openPreview({
+                  src: '/images/profile-gallery/innovation-ambassador-seal.webp',
+                  title: "Innovation Ambassador — MoE's Innovation Cell (MIC)",
+                  subtitle: `Official Credential · ID ${PROFILE.innovationAmbassadorId}`,
+                  description:
+                    "Recognized by the Ministry of Education's Innovation Cell (MIC) & AICTE to mentor institutional startups, IPR filings, and 3-star IIC initiatives.",
+                })
+              }
+              className="academic-card text-left rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 flex items-center gap-3.5 hover:border-[#F59E0B]"
+            >
+              <SafeImage
+                src="/images/profile-gallery/innovation-ambassador-seal.webp"
+                alt="MoE Innovation Cell Innovation Ambassador Logo"
+                width={64}
+                height={64}
+                className="w-16 h-16 rounded-lg object-contain bg-[#F8FAFC] border border-[#E2E8F0] p-1 shrink-0"
+                fallbackTitle="MIC Seal"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                  MoE MIC Seal
+                </p>
+                <h4 className="text-sm font-bold text-[#4C1D95] leading-snug">
+                  Innovation Ambassador
+                </h4>
+                <p className="text-xs text-[#475569] mt-0.5">
+                  ID {PROFILE.innovationAmbassadorId}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                openPreview({
+                  src: '/images/profile-gallery/award-iitb-frame.webp',
+                  title: 'IIT Bombay Best Spoken Tutorial Promoting Award',
+                  subtitle: '2024 · IIT Bombay Open Source GIS Day & FOSSEE',
+                  description:
+                    'Conferred by IIT Bombay for championing open-source R, Python, and Spoken Tutorial certifications.',
+                })
+              }
+              className="academic-card text-left rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 flex items-center gap-3.5 hover:border-[#F59E0B]"
+            >
+              <SafeImage
+                src="/images/profile-gallery/award-iitb-frame.webp"
+                alt="IIT Bombay Knowledge Tree Spoken Tutorial Award Photo"
+                width={64}
+                height={64}
+                className="w-16 h-16 rounded-lg object-cover border border-[#E2E8F0] shrink-0"
+                fallbackTitle="IIT Bombay Award"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                  IIT Mumbai Award
+                </p>
+                <h4 className="text-sm font-bold text-[#4C1D95] leading-snug">
+                  IIT Bombay FOSSEE &amp; ST
+                </h4>
+                <p className="text-xs text-[#475569] mt-0.5">
+                  Knowledge Tree Citation
+                </p>
+              </div>
+            </button>
+
+            <article className="rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 flex items-center gap-3.5">
+              <div
+                aria-hidden="true"
+                className="w-16 h-16 rounded-lg bg-[#481525] text-[#C69A58] border border-[#C69A58]/40 flex flex-col items-center justify-center shrink-0 font-bold"
+              >
+                <span className="text-sm tracking-wider">LMISTE</span>
+                <span className="text-[9px] text-[#F8F5F0]/80 mt-0.5">INDIA</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                  15 Professional Bodies
+                </p>
+                <h4 className="text-sm font-bold text-[#4C1D95] leading-snug">
+                  ISTE Life Member
+                </h4>
+                <p className="text-xs text-[#475569] mt-0.5">
+                  Indian Society for Technical Education
+                </p>
+              </div>
+            </article>
+
+            <article className="rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 flex items-center gap-3.5">
+              <div
+                aria-hidden="true"
+                className="w-16 h-16 rounded-lg bg-[#EEF2FF] text-[#4C1D95] border border-[#4C1D95]/20 flex flex-col items-center justify-center shrink-0 font-bold"
+              >
+                <span className="text-lg font-extrabold leading-none">11</span>
+                <span className="text-[9px] uppercase tracking-wide mt-0.5">Apps Led</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                  Software Engineering
+                </p>
+                <h4 className="text-sm font-bold text-[#4C1D95] leading-snug">
+                  Dilip Vengsarkar Cricket Academy
+                </h4>
+                <p className="text-xs text-[#475569] mt-0.5">
+                  Completed Web Application Delivery
+                </p>
+              </div>
+            </article>
           </div>
         </div>
       </section>

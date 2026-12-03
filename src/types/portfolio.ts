@@ -4,8 +4,9 @@ export type NavSectionId =
   | 'research'
   | 'innovation'
   | 'publications'
-  | 'teaching'
   | 'achievements'
+  | 'nobel-laureates'
+  | 'teaching'
   | 'gallery'
   | 'contact';
 

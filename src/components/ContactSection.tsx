@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -12,6 +12,7 @@ import {
   Send,
 } from 'lucide-react';
 import { ACADEMIC_PROFILES, PROFILE } from '../data/profile';
+import { getSafeExternalUrl } from '../data/publications';
 import { SafeImage } from './SafeImage';
 
 interface FormValues {
@@ -48,6 +49,15 @@ const PURPOSE_OPTIONS = [
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Removes ASCII control characters and line breaks to prevent mailto/header injection. */
+function sanitizeSingleLine(input: string, maxLen = 120): string {
+  return input
+    .replace(/[\u0000-\u001F\u007F\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
 
 function validateForm(values: FormValues): FormErrors {
   const errors: FormErrors = {};
@@ -93,6 +103,7 @@ export function ContactSection() {
   const [submitStatusMessage, setSubmitStatusMessage] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | 'draft' | null>(null);
+  const lastSubmitAtRef = useRef<number>(0);
 
   const handleCopy = async (text: string, field: 'email' | 'phone' | 'draft') => {
     try {
@@ -123,16 +134,20 @@ export function ContactSection() {
   };
 
   const buildMailtoHref = (formData: FormValues) => {
-    const subject = `[Academic Inquiry: ${formData.purpose}] from ${formData.name.trim()}`;
+    const safeName = sanitizeSingleLine(formData.name, 100);
+    const safeEmail = sanitizeSingleLine(formData.email, 120);
+    const safeOrg = sanitizeSingleLine(formData.organization, 120);
+    const safePurpose = sanitizeSingleLine(formData.purpose, 80);
+    const safeMessage = formData.message.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+
+    const subject = `[Academic Inquiry: ${safePurpose}] from ${safeName}`;
     const bodyLines = [
-      `Name: ${formData.name.trim()}`,
-      `Email: ${formData.email.trim()}`,
-      formData.organization.trim()
-        ? `Organization: ${formData.organization.trim()}`
-        : null,
-      `Purpose: ${formData.purpose}`,
+      `Name: ${safeName}`,
+      `Email: ${safeEmail}`,
+      safeOrg ? `Organization: ${safeOrg}` : null,
+      `Purpose: ${safePurpose}`,
       '',
-      formData.message.trim(),
+      safeMessage,
     ]
       .filter(Boolean)
       .join('\n');
@@ -148,6 +163,12 @@ export function ContactSection() {
       return;
     }
 
+    const now = Date.now();
+    if (now - lastSubmitAtRef.current < 4000) {
+      setSubmitError('Please wait a few seconds before submitting another inquiry.');
+      return;
+    }
+
     const validationErrors = validateForm(values);
     setErrors(validationErrors);
     setTouched({ name: true, email: true, purpose: true, message: true });
@@ -156,24 +177,26 @@ export function ContactSection() {
       return;
     }
 
+    lastSubmitAtRef.current = now;
     const mailtoHref = buildMailtoHref(values);
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+    const rawEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+    const safeEndpoint = getSafeExternalUrl(rawEndpoint);
 
     setIsSubmitting(true);
     try {
-      if (endpoint) {
-        const response = await fetch(endpoint, {
+      if (safeEndpoint && safeEndpoint.startsWith('https://')) {
+        const response = await fetch(safeEndpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
           body: JSON.stringify({
-            name: values.name.trim(),
-            email: values.email.trim(),
-            organization: values.organization.trim(),
-            purpose: values.purpose,
-            message: values.message.trim(),
+            name: sanitizeSingleLine(values.name, 100),
+            email: sanitizeSingleLine(values.email, 120),
+            organization: sanitizeSingleLine(values.organization, 120),
+            purpose: sanitizeSingleLine(values.purpose, 80),
+            message: values.message.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim(),
           }),
         });
         if (!response.ok) {
@@ -673,7 +696,19 @@ export function ContactSection() {
               Thank you
             </p>
 
-            <div className="mt-8 w-full max-w-xs rounded-xl bg-[#FFFFFF]/95 lg:bg-[#0F172A]/85 border border-[#E2E8F0] lg:border-white/15 p-5 text-xs text-[#475569] lg:text-[#F8FAFC]/85 space-y-2">
+            <div className="mt-5 rounded-xl bg-white border border-[#C69A58]/50 px-3.5 py-2 shadow-md max-w-[260px] w-full">
+              <SafeImage
+                src={PROFILE.brandLogoUrl}
+                alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
+                width={760}
+                height={428}
+                loading="lazy"
+                className="w-full h-auto object-contain block"
+                fallbackTitle="Dr. Sunil Khilari PhD"
+              />
+            </div>
+
+            <div className="mt-5 w-full max-w-xs rounded-xl bg-[#FFFFFF]/95 lg:bg-[#0F172A]/85 border border-[#E2E8F0] lg:border-white/15 p-5 text-xs text-[#475569] lg:text-[#F8FAFC]/85 space-y-2">
               <p className="font-semibold text-[#4C1D95] lg:text-[#FBBF24]">
                 Academic Office &amp; Mentorship
               </p>

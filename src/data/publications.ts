@@ -6,11 +6,17 @@ export function getScholarSearchUrl(title: string): string {
 
 export function getSafeExternalUrl(raw?: string): string | undefined {
   if (!raw) return undefined;
-  const trimmed = raw.trim().replace(/\s+/g, '');
+  // Strip control characters and internal line-break artifacts from extracted PDF URLs
+  const trimmed = raw.replace(/[\u0000-\u001F\u007F\s]+/g, '');
   if (!trimmed) return undefined;
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      !parsed.username &&
+      !parsed.password &&
+      Boolean(parsed.hostname)
+    ) {
       return parsed.toString();
     }
     return undefined;

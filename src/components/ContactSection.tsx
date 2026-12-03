@@ -696,15 +696,15 @@ export function ContactSection() {
               Thank you
             </p>
 
-            <div className="mt-5 rounded-xl bg-white border border-[#C69A58]/50 px-3.5 py-2 shadow-md max-w-[260px] w-full">
+            <div className="mt-5 rounded-2xl bg-white border border-[#C69A58]/50 p-2.5 shadow-md w-28 sm:w-32">
               <SafeImage
                 src={PROFILE.brandLogoUrl}
-                alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
-                width={760}
-                height={428}
+                alt="SK — Academic Emblem Logo"
+                width={431}
+                height={440}
                 loading="lazy"
                 className="w-full h-auto object-contain block"
-                fallbackTitle="Dr. Sunil Khilari PhD"
+                fallbackTitle="SK"
               />
             </div>
 

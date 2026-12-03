@@ -21,12 +21,12 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/15">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="rounded-xl bg-white px-3 py-1.5 shadow-sm border border-[#C69A58]/40 w-fit shrink-0">
+            <div className="rounded-xl bg-white p-1.5 shadow-sm border border-[#C69A58]/40 w-fit shrink-0">
               <img
                 src={assetUrl(PROFILE.brandLogoUrl)}
-                alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
-                width={760}
-                height={428}
+                alt="SK — Academic Emblem Logo"
+                width={431}
+                height={440}
                 loading="lazy"
                 decoding="async"
                 className="h-12 sm:h-14 w-auto object-contain block"

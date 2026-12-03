@@ -608,12 +608,12 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         <div className="rounded-2xl bg-white/95 border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.05)] p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
             <div className="flex items-center gap-3.5">
-              <div className="hidden sm:block rounded-xl bg-white border border-slate-200 px-2.5 py-1 shadow-xs shrink-0">
+              <div className="hidden sm:block rounded-xl bg-white border border-slate-200 p-1.5 shadow-xs shrink-0">
                 <img
                   src={assetUrl(PROFILE.brandLogoUrl)}
-                  alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
-                  width={760}
-                  height={428}
+                  alt="SK — Academic Emblem Logo"
+                  width={431}
+                  height={440}
                   loading="lazy"
                   decoding="async"
                   className="h-12 w-auto object-contain block"

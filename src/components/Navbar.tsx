@@ -98,21 +98,18 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           aria-label="Dr. Sunil Khilari PhD — Home"
           className="inline-flex items-center gap-2.5 shrink-0 group py-0.5"
         >
-          <div className="rounded-xl bg-white border border-[#C69A58]/45 px-2.5 py-1 shadow-xs transition-transform duration-200 group-hover:-translate-y-0.5">
+          <div className="rounded-xl bg-white border border-[#C69A58]/45 px-1.5 py-1 shadow-xs transition-transform duration-200 group-hover:-translate-y-0.5">
             <img
               src={assetUrl(PROFILE.brandLogoUrl)}
-              alt="Dr. Sunil Khilari PhD — Research, Innovation, Excellence"
-              width={760}
-              height={428}
+              alt="SK — Academic Emblem Logo"
+              width={431}
+              height={440}
               loading="eager"
               fetchPriority="high"
               decoding="async"
               className="h-11 sm:h-13 lg:h-[52px] w-auto object-contain block"
             />
           </div>
-          <span className="hidden 2xl:block text-[10px] font-semibold tracking-[0.04em] text-[#481525]/85 border-l border-[#B8794B]/30 pl-2.5 whitespace-nowrap">
-            Educator · Researcher · Innovator
-          </span>
         </a>
 
         {/* Center: Clean Horizontal Navigation */}

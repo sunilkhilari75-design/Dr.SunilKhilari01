@@ -93,16 +93,19 @@ export function GallerySection() {
   return (
     <section
       id="gallery"
-      className="scroll-mt-20 bg-[#F8FAFC] border-b border-[#E2E8F0]"
+      className="scroll-mt-20 bg-[#FAF8F4] border-b border-[#E6DFD3]"
     >
       {/* Photo Gallery Split Cover */}
-      <div className="bg-[#4C1D95] text-[#F8FAFC] border-b border-[#F59E0B]/40 overflow-hidden">
+      <div className="bg-[#0B1D48] text-[#FAF8F4] border-b border-[#C69A58]/40 overflow-hidden">
         <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-6 px-4 sm:px-6 lg:px-12 py-12 lg:py-16 flex flex-col justify-center">
-            <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F8FAFC]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C69A58]">
+              Visual Archive · 1996–2026
+            </p>
+            <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-5xl text-[#FAF8F4]">
               Photo gallery
             </h2>
-            <p className="mt-4 font-display italic text-lg sm:text-xl text-[#F8FAFC]/90 leading-relaxed max-w-[38ch]">
+            <p className="mt-4 font-editorial italic text-lg sm:text-xl text-[#E9DFC1] leading-relaxed max-w-[38ch]">
               Moments from 30 years of teaching, research, industry connect, innovation, and service
             </p>
 
@@ -112,11 +115,11 @@ export function GallerySection() {
                   <button
                     type="button"
                     onClick={() => handleSelectHighlightGroup(group.category)}
-                    className="group inline-flex items-center gap-3 text-left text-sm sm:text-base text-[#F8FAFC]/95 hover:text-[#FBBF24] transition-colors"
+                    className="group inline-flex items-center gap-3 text-left text-sm sm:text-base text-[#FAF8F4]/95 hover:text-[#C69A58] transition-colors"
                   >
                     <span
                       aria-hidden="true"
-                      className="w-3.5 h-3.5 rounded-full bg-[#F59E0B] shrink-0 group-hover:scale-110 transition-transform"
+                      className="w-2.5 h-2.5 rounded-full bg-[#C69A58] shrink-0 group-hover:scale-125 transition-transform"
                     />
                     <span className="font-medium">{group.category}</span>
                   </button>
@@ -125,7 +128,7 @@ export function GallerySection() {
             </ul>
           </div>
 
-          <div className="lg:col-span-6 min-h-[280px] lg:min-h-[440px] bg-[#0F172A]">
+          <div className="lg:col-span-6 min-h-[280px] lg:min-h-[440px] bg-[#090D26]">
             <SafeImage
               src="/images/portraits/portrait-keynote.webp"
               alt="Dr. Sunil Khilari speaking on innovation and digital education"
@@ -138,27 +141,27 @@ export function GallerySection() {
         </div>
       </div>
 
-      {/* Responsive Masonry Gallery Archive with 10 Categories & Lightbox */}
+      {/* Responsive Masonry Gallery Archive */}
       <div id="gallery-grid-anchor" className="scroll-mt-24 py-14 lg:py-16">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div>
-              <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#4C1D95]">
+              <h3 className="font-editorial font-bold text-2xl sm:text-3xl text-[#0B1D48]">
                 {selectedCategory === 'All'
                   ? 'Featured Visual Archive'
                   : selectedCategory}
               </h3>
-              <p aria-live="polite" className="mt-1.5 text-sm text-[#475569] tabular-nums">
+              <p aria-live="polite" className="mt-1.5 text-sm text-slate-600 tabular-nums">
                 Showing {visiblePhotos.length} of {filteredPhotos.length} photographs. Select any photo to open the full-screen lightbox.
               </p>
             </div>
           </div>
 
-          {/* 10 Category Filter Tabs */}
+          {/* Category Filter Tabs */}
           <div
             role="tablist"
             aria-label="Gallery category filter"
-            className="mt-6 flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#E2E8F0]/55 border border-[#E2E8F0]"
+            className="mt-6 flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#EAE3D5]/70 border border-[#E6DFD3]"
           >
             {GALLERY_CATEGORIES.map((category) => (
               <button
@@ -173,8 +176,8 @@ export function GallerySection() {
                 }}
                 className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap min-h-[38px] ${
                   selectedCategory === category
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#475569] hover:text-[#4C1D95] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-slate-700 hover:text-[#0B1D48] hover:bg-white'
                 }`}
               >
                 {category}
@@ -190,9 +193,9 @@ export function GallerySection() {
                 type="button"
                 onClick={() => openLightboxAt(index)}
                 aria-label={`Open photo in lightbox: ${photo.title}`}
-                className="academic-card group block w-full break-inside-avoid mb-5 text-left rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#FFFFFF] shadow-xs hover:border-[#F59E0B] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#4C1D95]"
+                className="academic-card group block w-full break-inside-avoid mb-5 text-left rounded-xl overflow-hidden border border-[#E6DFD3] bg-white shadow-xs hover:border-[#B8794B] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0B1D48]"
               >
-                <div className="relative w-full overflow-hidden bg-[#F1F5F9]">
+                <div className="relative w-full overflow-hidden bg-[#F3EFE6]">
                   <SafeImage
                     src={photo.src}
                     alt={photo.title}
@@ -204,22 +207,22 @@ export function GallerySection() {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-[#4C1D95]/85 text-[#F8FAFC] border border-[#F59E0B]/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-[#0B1D48]/85 text-[#FAF8F4] border border-[#C69A58]/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Expand className="w-4 h-4" />
                   </span>
                 </div>
 
                 <div className="p-4">
-                  <div className="flex items-center gap-2 text-xs text-[#475569]">
-                    <span className="font-semibold text-[#B45309] truncate">{photo.category}</span>
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                    <span className="font-semibold text-[#B8794B] truncate">{photo.category}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums shrink-0">{photo.year}</span>
                   </div>
                   <h4 className="mt-1.5 font-semibold text-sm text-[#0F172A] leading-snug">
                     {photo.title}
                   </h4>
-                  <p className="mt-1 text-xs text-[#475569] line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                     {photo.caption}
                   </p>
                 </div>
@@ -232,7 +235,7 @@ export function GallerySection() {
               <button
                 type="button"
                 onClick={() => setShowAllPhotos((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-[#F59E0B] bg-[#FFFFFF] text-[#4C1D95] text-sm font-semibold hover:bg-[#4C1D95] hover:text-[#F8FAFC] transition-colors shadow-xs min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-[#B8794B] bg-white text-[#0B1D48] text-sm font-semibold hover:bg-[#0B1D48] hover:text-[#FAF8F4] transition-colors shadow-xs min-h-[44px]"
               >
                 {showAllPhotos
                   ? `Show ${initialCount} Featured Images`
@@ -249,15 +252,15 @@ export function GallerySection() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
-          className="fixed inset-0 z-50 bg-[#0F172A]/92 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#090D26]/92 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={closeLightbox}
         >
           <div
-            className="relative w-full max-w-4xl rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden shadow-2xl"
+            className="relative w-full max-w-4xl rounded-2xl bg-[#FAF8F4] border border-[#C69A58]/40 overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5 bg-[#FFFFFF] border-b border-[#E2E8F0]">
-              <div className="text-xs text-[#475569] font-mono tabular-nums">
+            <div className="flex items-center justify-between gap-4 px-5 py-3.5 bg-white border-b border-[#E6DFD3]">
+              <div className="text-xs text-slate-600 font-mono tabular-nums">
                 {lightboxIndex + 1} / {filteredPhotos.length} · {activePhoto.category}
               </div>
               <button
@@ -265,13 +268,13 @@ export function GallerySection() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close lightbox"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#4C1D95] hover:bg-[#EEF2FF] transition-colors"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#E6DFD3] bg-[#FAF8F4] text-[#0B1D48] hover:bg-[#E6DFD3]/50 transition-colors"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative bg-[#0F172A] flex items-center justify-center max-h-[65vh] min-h-[280px]">
+            <div className="relative bg-[#090D26] flex items-center justify-center max-h-[65vh] min-h-[280px]">
               <SafeImage
                 src={activePhoto.src}
                 alt={activePhoto.title}
@@ -286,7 +289,7 @@ export function GallerySection() {
                     type="button"
                     onClick={showPrev}
                     aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#F8FAFC]/95 text-[#4C1D95] hover:bg-white flex items-center justify-center shadow-md transition-colors"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FAF8F4]/95 text-[#0B1D48] hover:bg-white flex items-center justify-center shadow-md transition-colors"
                   >
                     <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -294,7 +297,7 @@ export function GallerySection() {
                     type="button"
                     onClick={showNext}
                     aria-label="Next photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#F8FAFC]/95 text-[#4C1D95] hover:bg-white flex items-center justify-center shadow-md transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FAF8F4]/95 text-[#0B1D48] hover:bg-white flex items-center justify-center shadow-md transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -302,9 +305,9 @@ export function GallerySection() {
               )}
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#FFFFFF] border-t border-[#E2E8F0]">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-                <span className="font-semibold text-[#B45309]">
+            <div className="p-5 sm:p-6 bg-white border-t border-[#E6DFD3]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span className="font-semibold text-[#B8794B]">
                   {activePhoto.category}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -314,11 +317,11 @@ export function GallerySection() {
               </div>
               <h3
                 id="lightbox-title"
-                className="mt-1.5 font-display font-bold text-xl text-[#4C1D95]"
+                className="mt-1.5 font-editorial font-bold text-xl text-[#0B1D48]"
               >
                 {activePhoto.title}
               </h3>
-              <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
                 {activePhoto.caption}
               </p>
             </div>

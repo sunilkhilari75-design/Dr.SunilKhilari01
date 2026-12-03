@@ -7,26 +7,24 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-navy-950: #090d26;
-  --color-navy-900: #0f172a;
-  --color-violet-700: #5b21b6;
-  --color-violet-600: #6d28d9;
-  --color-violet-500: #7c3aed;
-  --color-indigo-600: #4f46e5;
-  --color-amber-600: #b45309;
-  --color-amber-500: #f59e0b;
-  --color-amber-400: #fbbf24;
-  --color-pearl-50: #f8fafc;
-  --color-pearl-100: #f1f5f9;
-  --color-pearl-200: #e2e8f0;
+  --color-navy-900: #0b1d48;
+  --color-burgundy-900: #481525;
+  --color-burgundy-700: #641e32;
+  --color-gold-700: #9e610e;
+  --color-gold-600: #b8794b;
+  --color-gold-400: #c69a58;
+  --color-ivory-50: #faf8f4;
+  --color-ivory-100: #f3efe6;
+  --color-ivory-200: #e6dfd3;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: #0f172a;
-    background-color: #f8fafc;
+    background-color: #faf8f4;
     scroll-behavior: smooth;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 84px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -60,7 +58,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #5b21b6;
+    outline: 2px solid #0b1d48;
     outline-offset: 2px;
   }
 

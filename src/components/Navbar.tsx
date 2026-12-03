@@ -78,25 +78,25 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F8F5F0]/95 backdrop-blur-md border-b border-[#B8794B]/25 shadow-[0_2px_18px_rgba(72,21,37,0.06)]">
+    <header className="sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#B8794B]/25 shadow-[0_2px_18px_rgba(11,29,72,0.06)]">
       {/* Top Scroll Reading Progress Bar */}
       <div
         aria-hidden="true"
-        className="h-[2.5px] w-full bg-[#E9DFC1]/50 overflow-hidden"
+        className="h-[2.5px] w-full bg-[#E6DFD3]/70 overflow-hidden"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#481525] via-[#641E32] to-[#B8794B] transition-[width] duration-75 ease-out"
+          className="h-full bg-gradient-to-r from-[#0B1D48] via-[#481525] to-[#B8794B] transition-[width] duration-75 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-1.5 min-h-[76px] sm:min-h-[84px] flex items-center justify-between gap-3">
-        {/* Left: Official Dr. Sunil Khilari Academic Brand Logo */}
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-1.5 min-h-[70px] sm:min-h-[78px] flex items-center justify-between gap-4 lg:gap-8">
+        {/* Zone 1: SK Academic Emblem */}
         <a
           href="#home"
           onClick={(e) => handleNavClick(e, 'home')}
-          aria-label="Dr. Sunil Khilari PhD — Home"
-          className="inline-flex items-center gap-2.5 shrink-0 group py-0.5"
+          aria-label="SK — Dr. Sunil Khilari Home"
+          className="inline-flex items-center shrink-0 group py-0.5"
         >
           <div className="rounded-xl bg-white border border-[#C69A58]/45 px-1.5 py-1 shadow-xs transition-transform duration-200 group-hover:-translate-y-0.5">
             <img
@@ -107,15 +107,15 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="h-11 sm:h-13 lg:h-[52px] w-auto object-contain block"
+              className="h-10 sm:h-12 lg:h-[48px] w-auto object-contain block"
             />
           </div>
         </a>
 
-        {/* Center: Clean Horizontal Navigation */}
+        {/* Zone 2: Clean Single-Line Editorial Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-0.5 xl:gap-1"
+          className="hidden lg:flex items-center gap-2 xl:gap-4"
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeSection === item.id;
@@ -125,10 +125,10 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 href={`#${item.id}`}
                 onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex items-center gap-1 px-2 xl:px-2.5 py-1.5 text-[11.5px] xl:text-[12.5px] font-semibold rounded-full whitespace-nowrap shrink-0 transition-all duration-200 ${
+                className={`relative inline-flex items-center gap-1 py-2 text-[12px] xl:text-[13px] font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors duration-200 ${
                   isActive
-                    ? 'bg-[#641E32] text-[#F8F5F0] shadow-[0_4px_14px_rgba(100,30,50,0.28)]'
-                    : 'text-[#252525] hover:text-[#641E32] hover:bg-[#641E32]/8'
+                    ? 'border-[#B8794B] text-[#0B1D48]'
+                    : 'border-transparent text-slate-700 hover:text-[#481525] hover:border-[#B8794B]/45'
                 }`}
               >
                 {item.id === 'home' && (
@@ -140,13 +140,13 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Right: Dark Burgundy Download CV Button + Mobile Drawer Trigger */}
+        {/* Zone 3: Primary Download CV Action + Mobile Drawer Trigger */}
         <div className="flex items-center gap-2 shrink-0">
           <a
             href={assetUrl(PROFILE.cvDownloadUrl)}
             download="Dr-Sunil-Khilari-CV-2026.pdf"
             aria-label="Download CV PDF"
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#481525] text-[#F8F5F0] text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 border border-[#C69A58]/40 hover:bg-[#641E32] hover:-translate-y-0.5 transition-all duration-200 shadow-sm min-h-[40px]"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-xs sm:text-[13px] font-semibold whitespace-nowrap shrink-0 border border-[#C69A58]/45 hover:bg-[#481525] hover:-translate-y-0.5 transition-all duration-200 shadow-xs min-h-[40px]"
           >
             <Download className="w-4 h-4 shrink-0 text-[#C69A58]" aria-hidden="true" />
             <span className="hidden sm:inline">Download CV</span>
@@ -159,7 +159,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#B8794B]/35 bg-white text-[#481525] hover:bg-[#F8F5F0] transition-colors"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#B8794B]/35 bg-white text-[#0B1D48] hover:bg-[#FAF8F4] transition-colors"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -175,9 +175,9 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         <nav
           id="mobile-navigation-drawer"
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-[#B8794B]/20 bg-[#F8F5F0] px-4 py-4 shadow-lg"
+          className="lg:hidden border-t border-[#B8794B]/20 bg-[#FAF8F4] px-4 py-4 shadow-lg"
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -186,10 +186,10 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`px-3 py-2.5 rounded-full text-sm font-semibold min-h-[44px] flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`px-3 py-2.5 rounded-lg text-sm font-semibold min-h-[44px] flex items-center justify-center gap-1.5 transition-colors ${
                     isActive
-                      ? 'bg-[#641E32] text-[#F8F5F0]'
-                      : 'bg-white text-[#252525] border border-[#B8794B]/25 hover:bg-[#641E32]/8'
+                      ? 'bg-[#0B1D48] text-[#FAF8F4]'
+                      : 'bg-white text-slate-800 border border-[#E6DFD3] hover:border-[#B8794B]'
                   }`}
                 >
                   {item.id === 'home' && <Home className="w-3.5 h-3.5" aria-hidden="true" />}

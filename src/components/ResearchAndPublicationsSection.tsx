@@ -8,6 +8,7 @@ import {
   Check,
   Copy,
   Copyright,
+  Download,
   ExternalLink,
   Factory,
   FileDown,
@@ -52,6 +53,13 @@ import type {
   ResearchTopic,
 } from '../types/portfolio';
 import { assetUrl } from '../utils/assetUrl';
+import {
+  buildPatentsCsv,
+  buildPublicationsCsv,
+  formatApaCitation,
+  formatBibtexCitation,
+  triggerFileDownload,
+} from '../utils/citations';
 import { SafeImage } from './SafeImage';
 import { Book3DCover, BooksLibrarySection } from './BooksLibrarySection';
 
@@ -68,6 +76,7 @@ interface ResearchAndPublicationsSectionProps {
   selectedTopic: ResearchTopic;
   onTopicChange: (topic: ResearchTopic) => void;
   onSelectResearchTopic: (topic: ResearchTopic) => void;
+  externalSearchQuery?: string;
 }
 
 const TOPICS: ResearchTopic[] = [
@@ -101,6 +110,13 @@ const PARTNER_ICONS = {
   Industry: Factory,
   Academia: GraduationCap,
 } as const;
+
+const PERIOD_RANGES: Record<string, [number, number]> = {
+  '2011–14': [2011, 2014],
+  '2015–18': [2015, 2018],
+  '2019–22': [2019, 2022],
+  '2023–26': [2023, 2027],
+};
 
 function PatentsDonutChart() {
   const total = PATENTS_BY_COUNTRY.reduce((sum, item) => sum + item.count, 0);
@@ -141,10 +157,10 @@ function PatentsDonutChart() {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span className="font-display font-bold text-3xl text-[#4C1D95] tabular-nums">
+          <span className="font-editorial font-bold text-3xl text-[#0B1D48] tabular-nums">
             {total}
           </span>
-          <span className="text-[11px] font-medium text-[#475569]">
+          <span className="text-[11px] font-medium text-slate-600">
             4 Countries
           </span>
         </div>
@@ -165,7 +181,7 @@ function PatentsDonutChart() {
         ))}
       </div>
 
-      <p className="mt-4 text-center text-xs sm:text-[13px] font-bold text-[#4C1D95]">
+      <p className="mt-4 text-center text-xs sm:text-[13px] font-bold text-[#481525]">
         13 granted · 10 published · 6 copyrights · 1+ trademarks
       </p>
     </div>
@@ -185,23 +201,33 @@ export function ResearchAndPublicationsSection({
   selectedTopic,
   onTopicChange,
   onSelectResearchTopic,
+  externalSearchQuery,
 }: ResearchAndPublicationsSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPubType, setSelectedPubType] = useState<PublicationType>('All');
   const [selectedIndexing, setSelectedIndexing] = useState<'All' | IndexingSource>('All');
   const [selectedYear, setSelectedYear] = useState<string>('All');
+  const [selectedPeriod, setSelectedPeriod] = useState<string>('All');
   const [patentCountryFilter, setPatentCountryFilter] = useState<string>('All');
   const [patentStatusFilter, setPatentStatusFilter] = useState<string>('All');
   const [showAllRows, setShowAllRows] = useState(false);
 
   const [selectedPublication, setSelectedPublication] =
     useState<PublicationItem | null>(null);
+  const [citationFormat, setCitationFormat] = useState<'apa' | 'bibtex'>('apa');
   const [selectedPatent, setSelectedPatent] = useState<PatentItem | null>(null);
   const [copiedCitation, setCopiedCitation] = useState(false);
   const [copiedProfileId, setCopiedProfileId] = useState<string | null>(null);
 
   const modalCloseRef = useRef<HTMLButtonElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (externalSearchQuery !== undefined) {
+      setSearchQuery(externalSearchQuery);
+      setShowAllRows(Boolean(externalSearchQuery.trim()));
+    }
+  }, [externalSearchQuery]);
 
   const availableYears = useMemo(() => {
     const years = Array.from(new Set(PUBLICATIONS_LIST.map((p) => p.year))).sort(
@@ -217,6 +243,9 @@ export function ResearchAndPublicationsSection({
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredPublications = useMemo(() => {
+    const periodBounds =
+      selectedPeriod !== 'All' ? PERIOD_RANGES[selectedPeriod] : undefined;
+
     const matched = PUBLICATIONS_LIST.filter((pub) => {
       const matchesTopic = selectedTopic === 'All' || pub.topic === selectedTopic;
       const matchesType =
@@ -225,6 +254,9 @@ export function ResearchAndPublicationsSection({
         selectedIndexing === 'All' || pub.indexing === selectedIndexing;
       const matchesYear =
         selectedYear === 'All' || String(pub.year) === selectedYear;
+      const matchesPeriod =
+        !periodBounds ||
+        (pub.year >= periodBounds[0] && pub.year <= periodBounds[1]);
       const matchesQuery =
         !normalizedQuery ||
         pub.title.toLowerCase().includes(normalizedQuery) ||
@@ -239,6 +271,7 @@ export function ResearchAndPublicationsSection({
         matchesType &&
         matchesIndexing &&
         matchesYear &&
+        matchesPeriod &&
         matchesQuery
       );
     });
@@ -249,7 +282,14 @@ export function ResearchAndPublicationsSection({
       if (rankA !== rankB) return rankA - rankB;
       return a.id - b.id;
     });
-  }, [selectedTopic, selectedPubType, selectedIndexing, selectedYear, normalizedQuery]);
+  }, [
+    selectedTopic,
+    selectedPubType,
+    selectedIndexing,
+    selectedYear,
+    selectedPeriod,
+    normalizedQuery,
+  ]);
 
   const filteredPatents = useMemo(() => {
     return PATENTS_LIST.filter((pat) => {
@@ -301,6 +341,7 @@ export function ResearchAndPublicationsSection({
   const openPublicationModal = (pub: PublicationItem) => {
     lastTriggerRef.current = document.activeElement as HTMLElement | null;
     setCopiedCitation(false);
+    setCitationFormat('apa');
     setSelectedPublication(pub);
   };
 
@@ -342,9 +383,22 @@ export function ResearchAndPublicationsSection({
     setSelectedPubType('All');
     setSelectedIndexing('All');
     setSelectedYear('All');
+    setSelectedPeriod('All');
     setPatentCountryFilter('All');
     setPatentStatusFilter('All');
     onTopicChange('All');
+  };
+
+  const handleSelectPeriodBar = (period: string) => {
+    const nextPeriod = selectedPeriod === period ? 'All' : period;
+    setSelectedPeriod(nextPeriod);
+    setSelectedYear('All');
+    onTabChange('publications');
+    setShowAllRows(true);
+    const el = document.getElementById('output-directory');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleCopyProfileId = async (id: string, value: string) => {
@@ -367,8 +421,10 @@ export function ResearchAndPublicationsSection({
   };
 
   const handleCopyCitation = async (pub: PublicationItem) => {
-    const doiPart = pub.doi ? ` https://doi.org/${pub.doi}` : '';
-    const citation = `Khilari, S. (${pub.year}). ${pub.title}. ${pub.venue}.${doiPart}`;
+    const citation =
+      citationFormat === 'bibtex'
+        ? formatBibtexCitation(pub)
+        : formatApaCitation(pub);
     try {
       await navigator.clipboard.writeText(citation);
       setCopiedCitation(true);
@@ -378,19 +434,49 @@ export function ResearchAndPublicationsSection({
     }
   };
 
+  const handleExportPublicationsBib = () => {
+    const bibContent = filteredPublications.map(formatBibtexCitation).join('\n\n');
+    triggerFileDownload(
+      'Dr-Sunil-Khilari-Publications.bib',
+      bibContent,
+      'application/x-bibtex;charset=utf-8',
+    );
+  };
+
+  const handleExportPublicationsCsv = () => {
+    const csvContent = buildPublicationsCsv(filteredPublications);
+    triggerFileDownload(
+      'Dr-Sunil-Khilari-Publications.csv',
+      csvContent,
+      'text/csv;charset=utf-8',
+    );
+  };
+
+  const handleExportPatentsCsv = () => {
+    const csvContent = buildPatentsCsv(filteredPatents);
+    triggerFileDownload(
+      'Dr-Sunil-Khilari-Patents.csv',
+      csvContent,
+      'text/csv;charset=utf-8',
+    );
+  };
+
   return (
     <>
       {/* Research Domains (All 6 interactive pillars) */}
       <section
         id="research"
-        className="scroll-mt-20 py-14 lg:py-16 bg-[#F8FAFC] border-b border-[#E2E8F0]"
+        className="scroll-mt-20 py-14 lg:py-16 bg-[#FAF8F4] border-b border-[#E6DFD3]"
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#4C1D95]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8794B]">
+              Multidisciplinary Research Program
+            </p>
+            <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#0B1D48]">
               Research Focus &amp; Specialised Domains
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#475569]">
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600">
               Six interconnected computational research domains spanning AI, IoT,
               sustainable agriculture, dark-cloud security, enterprise analytics, and
               knowledge management. Select any domain to filter publications below.
@@ -400,33 +486,33 @@ export function ResearchAndPublicationsSection({
           <div className="mt-9 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {RESEARCH_FOCUS_AREAS.map((area) => {
               const Icon = RESEARCH_DOMAIN_ICONS[area.id];
-              const isGreen = area.accent === 'green';
+              const isNavy = area.accent === 'green';
               const isSelected = selectedTopic === area.id;
               return (
                 <button
                   key={area.id}
                   type="button"
                   onClick={() => onSelectResearchTopic(area.id)}
-                  className={`academic-card text-left rounded-xl bg-[#FFFFFF] border p-6 transition-all duration-200 group ${
+                  className={`academic-card text-left rounded-xl bg-white border p-6 transition-all duration-200 group ${
                     isSelected
-                      ? 'border-[#4C1D95] ring-2 ring-[#4C1D95]/15 shadow-md'
-                      : 'border-[#E2E8F0] shadow-xs hover:border-[#F59E0B] hover:shadow-md'
+                      ? 'border-[#0B1D48] ring-2 ring-[#0B1D48]/15 shadow-md'
+                      : 'border-[#E6DFD3] shadow-xs hover:border-[#B8794B] hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-center gap-4">
                     <div
                       className={`w-12 h-12 rounded-full flex items-center justify-center text-white shrink-0 ${
-                        isGreen ? 'bg-[#4C1D95]' : 'bg-[#F59E0B]'
+                        isNavy ? 'bg-[#0B1D48]' : 'bg-[#641E32]'
                       }`}
                     >
-                      <Icon className="w-6 h-6" aria-hidden="true" />
+                      <Icon className="w-6 h-6 text-[#FAF8F4]" aria-hidden="true" />
                     </div>
-                    <h3 className="font-display font-bold text-lg sm:text-xl text-[#4C1D95] group-hover:text-[#F59E0B] transition-colors leading-snug">
+                    <h3 className="font-editorial font-bold text-lg sm:text-xl text-[#0B1D48] group-hover:text-[#641E32] transition-colors leading-snug">
                       {area.title}
                     </h3>
                   </div>
 
-                  <p className="mt-3.5 text-sm text-[#475569] leading-relaxed">
+                  <p className="mt-3.5 text-sm text-slate-600 leading-relaxed">
                     {area.description}
                   </p>
                 </button>
@@ -439,19 +525,35 @@ export function ResearchAndPublicationsSection({
       {/* Publications Showcase + Complete Interactive Archive */}
       <section
         id="publications"
-        className="scroll-mt-20 py-14 lg:py-18 bg-[#EEF2FF]/45 border-b border-[#E2E8F0]"
+        className="scroll-mt-20 py-14 lg:py-18 bg-[#F4F0E8]/60 border-b border-[#E6DFD3]"
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-center text-[#4C1D95]">
-            {PUBLICATIONS_LIST.length} research papers, with output rising since 2019
-          </h2>
+          <div className="text-center max-w-3xl mx-auto">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8794B]">
+              Verified Scholarly Output · 2011–2026
+            </p>
+            <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#0B1D48]">
+              {PUBLICATIONS_LIST.length} research papers, with output rising since 2019
+            </h2>
+          </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Bar Chart Card */}
-            <div className="lg:col-span-6 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-6 sm:p-7">
-              <p className="text-center text-sm font-medium text-[#0F172A] mb-6">
-                Papers by period (from the {PUBLICATIONS_LIST.length}-paper research registry)
-              </p>
+            {/* Left Interactive Bar Chart Card */}
+            <div className="lg:col-span-6 rounded-xl bg-white border border-[#E6DFD3] shadow-xs p-6 sm:p-7">
+              <div className="flex items-center justify-between gap-2 mb-6">
+                <p className="text-sm font-semibold text-[#0B1D48]">
+                  Papers by period (select a bar to filter)
+                </p>
+                {selectedPeriod !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPeriod('All')}
+                    className="text-xs font-semibold text-[#641E32] hover:underline"
+                  >
+                    Clear ({selectedPeriod})
+                  </button>
+                )}
+              </div>
 
               <div className="relative h-64 flex flex-col justify-end pt-6">
                 <div
@@ -459,46 +561,54 @@ export function ResearchAndPublicationsSection({
                   className="absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between pointer-events-none"
                 >
                   {[0, 1, 2, 3, 4].map((line) => (
-                    <div key={line} className="border-t border-[#E2E8F0]" />
+                    <div key={line} className="border-t border-[#E6DFD3]" />
                   ))}
                 </div>
 
-                <div className="relative z-10 grid grid-cols-4 gap-4 sm:gap-8 items-end h-48 px-3 sm:px-6 border-b-2 border-[#7E8A84]">
+                <div className="relative z-10 grid grid-cols-4 gap-4 sm:gap-8 items-end h-48 px-3 sm:px-6 border-b border-[#B8794B]/60">
                   {PAPERS_BY_PERIOD.map((bar) => {
                     const heightPct = Math.round((bar.count / 36) * 100);
+                    const isPeriodSelected = selectedPeriod === bar.period;
                     return (
                       <div
                         key={bar.period}
                         className="flex flex-col items-center justify-end h-full"
                       >
-                        <span className="mb-1.5 text-sm font-bold text-[#0F172A] tabular-nums">
+                        <span className="mb-1.5 text-sm font-bold text-[#0B1D48] tabular-nums">
                           {bar.count}
                         </span>
-                        <div
-                          className="w-12 sm:w-16 bg-[#4C1D95] rounded-t-xs transition-all"
+                        <button
+                          type="button"
+                          onClick={() => handleSelectPeriodBar(bar.period)}
+                          aria-label={`Filter papers from ${bar.period}: ${bar.count} papers`}
+                          aria-pressed={isPeriodSelected}
                           style={{ height: `${heightPct}%` }}
-                          aria-label={`${bar.period}: ${bar.count} papers`}
+                          className={`w-12 sm:w-16 rounded-t-sm transition-colors cursor-pointer ${
+                            isPeriodSelected
+                              ? 'bg-[#B8794B]'
+                              : 'bg-[#0B1D48] hover:bg-[#641E32]'
+                          }`}
                         />
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="grid grid-cols-4 gap-4 sm:gap-8 px-3 sm:px-6 pt-2.5 text-center text-xs sm:text-sm font-medium text-[#475569] tabular-nums">
+                <div className="grid grid-cols-4 gap-4 sm:gap-8 px-3 sm:px-6 pt-2.5 text-center text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
                   {PAPERS_BY_PERIOD.map((bar) => (
                     <span key={bar.period}>{bar.period}</span>
                   ))}
                 </div>
               </div>
 
-              <p className="mt-5 font-display italic text-xs text-[#475569]">
+              <p className="mt-5 font-editorial italic text-xs text-slate-600">
                 Complete 2011–2026 breakdown across all {PUBLICATIONS_LIST.length} verified papers, conference chapters, and forthcoming manuscripts
               </p>
             </div>
 
             {/* Right Selected Publications */}
             <div className="lg:col-span-6 space-y-4">
-              <h3 className="font-display font-bold text-xl text-[#4C1D95]">
+              <h3 className="font-editorial font-bold text-xl text-[#0B1D48]">
                 Selected publications
               </h3>
 
@@ -511,14 +621,14 @@ export function ResearchAndPublicationsSection({
                     <li key={item.paperId} className="flex items-start gap-3.5">
                       <span
                         aria-hidden="true"
-                        className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0 mt-2"
+                        className="w-2.5 h-2.5 rounded-full bg-[#B8794B] shrink-0 mt-2"
                       />
                       <div className="min-w-0">
                         {fullRecord ? (
                           <button
                             type="button"
                             onClick={() => openPublicationModal(fullRecord)}
-                            className="text-left text-sm sm:text-[15px] font-bold text-[#0F172A] hover:text-[#4C1D95] hover:underline underline-offset-4 leading-snug"
+                            className="text-left text-sm sm:text-[15px] font-bold text-[#0F172A] hover:text-[#641E32] hover:underline underline-offset-4 leading-snug"
                           >
                             {item.title}
                           </button>
@@ -527,7 +637,7 @@ export function ResearchAndPublicationsSection({
                             {item.title}
                           </p>
                         )}
-                        <p className="mt-0.5 text-xs sm:text-[13px] text-[#475569]">
+                        <p className="mt-0.5 text-xs sm:text-[13px] text-slate-600">
                           {item.venue}
                         </p>
                       </div>
@@ -539,16 +649,16 @@ export function ResearchAndPublicationsSection({
           </div>
 
           {/* Verified Researcher Identifiers & Documentary Indexing Proof Dossiers */}
-          <div className="mt-12 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
+          <div className="mt-12 rounded-2xl bg-white border border-[#E6DFD3] shadow-xs p-5 sm:p-7">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E6DFD3]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B45309]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8794B]">
                   Verified Academic &amp; Indexing Identifiers
                 </p>
-                <h3 className="mt-1 font-display font-bold text-xl sm:text-2xl text-[#4C1D95]">
+                <h3 className="mt-1 font-editorial font-bold text-xl sm:text-2xl text-[#0B1D48]">
                   Researcher Profiles &amp; Documentary Proof Dossiers
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm text-[#475569]">
+                <p className="mt-1 text-xs sm:text-sm text-slate-600">
                   Direct links to Dr. Sunil Khilari&apos;s verified citation registries alongside official PDF documentation.
                 </p>
               </div>
@@ -558,18 +668,18 @@ export function ResearchAndPublicationsSection({
                   href={assetUrl(PROFILE.researchRegistryPdfUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4C1D95] text-[#F8FAFC] text-xs font-semibold hover:bg-[#0F172A] transition-colors whitespace-nowrap min-h-[42px] shadow-xs"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1D48] text-[#FAF8F4] text-xs font-semibold hover:bg-[#481525] transition-colors whitespace-nowrap min-h-[42px] shadow-xs"
                 >
-                  <FileDown className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
+                  <FileDown className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
                   <span>76-Paper Master Registry PDF</span>
                 </a>
                 <a
                   href={assetUrl(PROFILE.ugcCareProofPdfUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#4C1D95]/30 bg-[#EEF2FF] text-[#4C1D95] text-xs font-semibold hover:bg-[#4C1D95] hover:text-[#F8FAFC] transition-colors whitespace-nowrap min-h-[42px]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#B8794B]/45 bg-[#FAF8F4] text-[#0B1D48] text-xs font-semibold hover:bg-[#481525] hover:text-[#FAF8F4] transition-colors whitespace-nowrap min-h-[42px]"
                 >
-                  <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <FileDown className="w-4 h-4 text-[#B8794B] shrink-0" aria-hidden="true" />
                   <span>UGC-CARE, Scopus &amp; WoS Proof PDF</span>
                 </a>
               </div>
@@ -579,14 +689,14 @@ export function ResearchAndPublicationsSection({
               {ACADEMIC_PROFILES.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-4 flex flex-col justify-between gap-3 hover:border-[#4C1D95]/45 hover:bg-[#FFFFFF] transition-colors"
+                  className="rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/70 p-4 flex flex-col justify-between gap-3 hover:border-[#B8794B] hover:bg-white transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B8794B]">
                         {item.category}
                       </p>
-                      <h4 className="mt-0.5 text-sm font-bold text-[#0F172A]">
+                      <h4 className="mt-0.5 text-sm font-bold text-[#0B1D48]">
                         {item.platform}
                       </h4>
                     </div>
@@ -595,10 +705,10 @@ export function ResearchAndPublicationsSection({
                       onClick={() => handleCopyProfileId(item.id, item.identifierValue)}
                       aria-label={`Copy ${item.platform} ${item.identifierLabel}`}
                       title={`Copy ${item.identifierValue}`}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E2E8F0] bg-[#FFFFFF] text-[11px] font-medium text-[#4C1D95] hover:bg-[#EEF2FF] shrink-0"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E6DFD3] bg-white text-[11px] font-medium text-[#0B1D48] hover:border-[#B8794B] shrink-0"
                     >
                       {copiedProfileId === item.id ? (
-                        <Check className="w-3 h-3" aria-hidden="true" />
+                        <Check className="w-3 h-3 text-[#16A34A]" aria-hidden="true" />
                       ) : (
                         <Copy className="w-3 h-3" aria-hidden="true" />
                       )}
@@ -606,15 +716,15 @@ export function ResearchAndPublicationsSection({
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]/80">
-                    <span className="font-mono text-xs text-[#475569] truncate">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6DFD3]">
+                    <span className="font-mono text-xs text-slate-600 truncate">
                       {item.identifierValue}
                     </span>
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4C1D95] hover:text-[#F59E0B] whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#641E32] hover:text-[#B8794B] whitespace-nowrap shrink-0"
                     >
                       <span>Open</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -626,14 +736,14 @@ export function ResearchAndPublicationsSection({
           </div>
 
           {/* Searchable Full Academic Repository */}
-          <div id="output-directory" className="scroll-mt-24 mt-14 pt-10 border-t border-[#E2E8F0]">
+          <div id="output-directory" className="scroll-mt-24 mt-14 pt-10 border-t border-[#E6DFD3]">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <div>
-                <h3 className="font-display font-bold text-2xl sm:text-[1.75rem] text-[#4C1D95]">
+                <h3 className="font-editorial font-bold text-2xl sm:text-[1.75rem] text-[#0B1D48]">
                   Complete Indexed Archive &amp; Searchable Directory
                 </h3>
-                <p className="mt-1 text-sm text-[#475569]">
-                  Verify all {PUBLICATIONS_LIST.length} itemized research works,{' '}
+                <p className="mt-1 text-sm text-slate-600">
+                  Verify and export all {PUBLICATIONS_LIST.length} research works,{' '}
                   {PATENTS_LIST.length} patents, {BOOKS_LIST.length} books,{' '}
                   {COPYRIGHTS_LIST.length + TRADEMARKS_LIST.length} copyrights/trademarks, and{' '}
                   {CONSULTANCY_PROJECTS.length} funded consultancy projects.
@@ -645,7 +755,7 @@ export function ResearchAndPublicationsSection({
                   Search publications, patents, books, or grants
                 </label>
                 <Search
-                  className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#0B1D48] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -654,14 +764,14 @@ export function ResearchAndPublicationsSection({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search title, publisher, DOI, patent..."
-                  className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-sm text-[#0F172A] placeholder:text-[#475569]/70 min-h-[44px]"
+                  className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#D8CFC2] bg-white text-sm text-[#0F172A] placeholder:text-slate-500 min-h-[44px]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search query"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#475569] hover:text-[#4C1D95]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#641E32]"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -673,7 +783,7 @@ export function ResearchAndPublicationsSection({
             <div
               role="tablist"
               aria-label="Academic output categories"
-              className="mt-6 flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-[#E2E8F0]/55 border border-[#E2E8F0]"
+              className="mt-6 flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-[#EAE3D5]/70 border border-[#E6DFD3]"
             >
               <button
                 type="button"
@@ -685,8 +795,8 @@ export function ResearchAndPublicationsSection({
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[42px] ${
                   activeTab === 'publications'
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#0F172A] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#0F172A] hover:bg-white'
                 }`}
               >
                 <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -703,8 +813,8 @@ export function ResearchAndPublicationsSection({
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[42px] ${
                   activeTab === 'patents'
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#0F172A] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#0F172A] hover:bg-white'
                 }`}
               >
                 <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -718,8 +828,8 @@ export function ResearchAndPublicationsSection({
                 onClick={() => onTabChange('books')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[42px] ${
                   activeTab === 'books'
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#0F172A] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#0F172A] hover:bg-white'
                 }`}
               >
                 <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -733,8 +843,8 @@ export function ResearchAndPublicationsSection({
                 onClick={() => onTabChange('ip')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[42px] ${
                   activeTab === 'ip'
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#0F172A] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#0F172A] hover:bg-white'
                 }`}
               >
                 <Copyright className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -751,8 +861,8 @@ export function ResearchAndPublicationsSection({
                 onClick={() => onTabChange('grants')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[42px] ${
                   activeTab === 'grants'
-                    ? 'bg-[#4C1D95] text-[#F8FAFC] shadow-xs'
-                    : 'text-[#0F172A] hover:bg-[#FFFFFF]'
+                    ? 'bg-[#0B1D48] text-[#FAF8F4] shadow-xs'
+                    : 'text-[#0F172A] hover:bg-white'
                 }`}
               >
                 <BriefcaseBusiness className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -771,8 +881,8 @@ export function ResearchAndPublicationsSection({
                       onClick={() => onTopicChange(topic)}
                       className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap min-h-[38px] ${
                         selectedTopic === topic
-                          ? 'bg-[#4C1D95] text-[#F8FAFC] border-[#4C1D95]'
-                          : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] hover:border-[#4C1D95]/50 hover:text-[#4C1D95]'
+                          ? 'bg-[#0B1D48] text-[#FAF8F4] border-[#0B1D48]'
+                          : 'bg-white text-slate-700 border-[#E6DFD3] hover:border-[#B8794B] hover:text-[#0B1D48]'
                       }`}
                     >
                       {topic}
@@ -780,7 +890,7 @@ export function ResearchAndPublicationsSection({
                   ))}
                 </div>
 
-                {/* Type Filter + Year Select + Count */}
+                {/* Type Filter + Indexing + Year Select + Export Actions */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {PUBLICATION_TYPES.map((pType) => (
@@ -790,8 +900,8 @@ export function ResearchAndPublicationsSection({
                         onClick={() => setSelectedPubType(pType)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap min-h-[36px] ${
                           selectedPubType === pType
-                            ? 'bg-[#F59E0B] text-[#FFFFFF] border-[#F59E0B]'
-                            : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#4C1D95]'
+                            ? 'bg-[#641E32] text-[#FAF8F4] border-[#641E32]'
+                            : 'bg-white text-slate-700 border-[#E6DFD3] hover:text-[#0B1D48]'
                         }`}
                       >
                         {pType}
@@ -807,7 +917,7 @@ export function ResearchAndPublicationsSection({
                       onChange={(e) =>
                         setSelectedIndexing(e.target.value as 'All' | IndexingSource)
                       }
-                      className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium text-[#0F172A] min-h-[36px]"
+                      className="px-3 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-xs font-medium text-[#0F172A] min-h-[36px]"
                     >
                       <option value="All">All Indexing</option>
                       <option value="Scopus">Scopus</option>
@@ -822,8 +932,11 @@ export function ResearchAndPublicationsSection({
                     <select
                       id="pub-year-filter"
                       value={selectedYear}
-                      onChange={(e) => setSelectedYear(e.target.value)}
-                      className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium text-[#0F172A] min-h-[36px]"
+                      onChange={(e) => {
+                        setSelectedYear(e.target.value);
+                        setSelectedPeriod('All');
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-xs font-medium text-[#0F172A] min-h-[36px]"
                     >
                       <option value="All">All Years</option>
                       {availableYears.map((yr) => (
@@ -834,10 +947,32 @@ export function ResearchAndPublicationsSection({
                     </select>
                   </div>
 
-                  <p className="text-xs text-[#475569] tabular-nums">
-                    Showing {visiblePublications.length} of {filteredPublications.length}{' '}
-                    matching publications · <span className="font-semibold text-[#4C1D95]">Scopus on top</span>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs text-slate-600 tabular-nums mr-1">
+                      Showing {visiblePublications.length} of {filteredPublications.length}{' '}
+                      matching · <span className="font-semibold text-[#481525]">Scopus on top</span>
+                    </p>
+                    {filteredPublications.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleExportPublicationsBib}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-[11px] font-semibold text-[#0B1D48] hover:border-[#B8794B] transition-colors min-h-[32px]"
+                        >
+                          <Download className="w-3 h-3 text-[#B8794B]" aria-hidden="true" />
+                          <span>BibTeX</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExportPublicationsCsv}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-[11px] font-semibold text-[#0B1D48] hover:border-[#B8794B] transition-colors min-h-[32px]"
+                        >
+                          <Download className="w-3 h-3 text-[#B8794B]" aria-hidden="true" />
+                          <span>CSV</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -845,30 +980,30 @@ export function ResearchAndPublicationsSection({
             {activeTab === 'publications' && (
               <div className="mt-5">
                 {filteredPublications.length === 0 ? (
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-10 text-center">
-                    <p className="text-base font-semibold text-[#0F172A]">
+                  <div className="rounded-xl border border-[#E6DFD3] bg-white p-10 text-center">
+                    <p className="text-base font-semibold text-[#0B1D48]">
                       No publications match your current filter.
                     </p>
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="mt-4 px-4 py-2 rounded-lg bg-[#4C1D95] text-[#F8FAFC] text-sm font-medium hover:bg-[#0F172A] transition-colors"
+                      className="mt-4 px-4 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-sm font-medium hover:bg-[#481525] transition-colors"
                     >
                       Reset Filters
                     </button>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] divide-y divide-[#E2E8F0]">
+                  <div className="rounded-xl border border-[#E6DFD3] bg-white divide-y divide-[#E6DFD3]">
                     {visiblePublications.map((pub) => {
                       const directUrl = getSafeExternalUrl(pub.primaryUrl);
                       return (
                         <article
                           key={pub.id}
-                          className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F8FAFC]/70 transition-colors"
+                          className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAF8F4]/70 transition-colors"
                         >
                           <div className="space-y-1.5 max-w-4xl">
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#475569]">
-                              <span className="font-mono font-semibold text-[#4C1D95] tabular-nums">
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
+                              <span className="font-mono font-semibold text-[#0B1D48] tabular-nums">
                                 #{String(pub.id).padStart(2, '0')}
                               </span>
                               <span aria-hidden="true">·</span>
@@ -886,13 +1021,13 @@ export function ResearchAndPublicationsSection({
                               {pub.indexing && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-semibold text-[#4C1D95]">
+                                  <span className="font-semibold text-[#481525]">
                                     {pub.indexing}
                                   </span>
                                 </>
                               )}
                               <span aria-hidden="true">·</span>
-                              <span className="font-semibold text-[#B45309]">
+                              <span className="font-semibold text-[#B8794B]">
                                 {pub.topic}
                               </span>
                               <span aria-hidden="true">·</span>
@@ -902,7 +1037,7 @@ export function ResearchAndPublicationsSection({
                               {pub.doi && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-mono text-[#4C1D95]">
+                                  <span className="font-mono text-[#0B1D48]">
                                     DOI: {pub.doi}
                                   </span>
                                 </>
@@ -913,21 +1048,21 @@ export function ResearchAndPublicationsSection({
                               <button
                                 type="button"
                                 onClick={() => openPublicationModal(pub)}
-                                className="text-left hover:text-[#4C1D95] hover:underline underline-offset-4"
+                                className="text-left hover:text-[#641E32] hover:underline underline-offset-4"
                               >
                                 {pub.title}
                               </button>
                             </h4>
-                            <p className="text-sm text-[#475569]">{pub.venue}</p>
+                            <p className="text-sm text-slate-600">{pub.venue}</p>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <button
                               type="button"
                               onClick={() => openPublicationModal(pub)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#4C1D95] text-xs font-semibold hover:bg-[#E2E8F0]/70 transition-colors whitespace-nowrap min-h-[38px]"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E6DFD3] bg-[#FAF8F4] text-[#0B1D48] text-xs font-semibold hover:border-[#B8794B] transition-colors whitespace-nowrap min-h-[38px]"
                             >
-                              <span>Details &amp; Cite</span>
+                              <span>Cite &amp; Details</span>
                             </button>
 
                             {directUrl && (
@@ -936,7 +1071,7 @@ export function ResearchAndPublicationsSection({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`View paper: ${pub.title}`}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#4C1D95] text-[#F8FAFC] text-xs font-semibold hover:bg-[#0F172A] transition-colors whitespace-nowrap min-h-[38px]"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-xs font-semibold hover:bg-[#481525] transition-colors whitespace-nowrap min-h-[38px]"
                               >
                                 <span>View Paper</span>
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -954,7 +1089,7 @@ export function ResearchAndPublicationsSection({
                     <button
                       type="button"
                       onClick={() => setShowAllRows((prev) => !prev)}
-                      className="px-6 py-2.5 rounded-lg border border-[#F59E0B] bg-[#FFFFFF] text-[#4C1D95] text-sm font-semibold hover:bg-[#4C1D95] hover:text-[#F8FAFC] transition-colors min-h-[44px]"
+                      className="px-6 py-2.5 rounded-lg border border-[#B8794B] bg-white text-[#0B1D48] text-sm font-semibold hover:bg-[#0B1D48] hover:text-[#FAF8F4] transition-colors min-h-[44px]"
                     >
                       {showAllRows
                         ? 'Show Top 10 Publications'
@@ -976,8 +1111,8 @@ export function ResearchAndPublicationsSection({
                         onClick={() => setPatentCountryFilter(country)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap min-h-[36px] ${
                           patentCountryFilter === country
-                            ? 'bg-[#4C1D95] text-[#F8FAFC] border-[#4C1D95]'
-                            : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] hover:text-[#4C1D95]'
+                            ? 'bg-[#0B1D48] text-[#FAF8F4] border-[#0B1D48]'
+                            : 'bg-white text-slate-700 border-[#E6DFD3] hover:text-[#0B1D48]'
                         }`}
                       >
                         {country === 'All' ? 'All Jurisdictions' : country}
@@ -991,8 +1126,8 @@ export function ResearchAndPublicationsSection({
                         onClick={() => setPatentStatusFilter(status)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap min-h-[36px] ${
                           patentStatusFilter === status
-                            ? 'bg-[#F59E0B] text-[#FFFFFF] border-[#F59E0B]'
-                            : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:text-[#4C1D95]'
+                            ? 'bg-[#641E32] text-[#FAF8F4] border-[#641E32]'
+                            : 'bg-white text-slate-700 border-[#E6DFD3] hover:text-[#0B1D48]'
                         }`}
                       >
                         {status === 'All' ? 'All Statuses' : status}
@@ -1000,29 +1135,41 @@ export function ResearchAndPublicationsSection({
                     ))}
                   </div>
 
-                  <p className="text-xs text-[#475569] tabular-nums">
-                    Showing {visiblePatents.length} of {filteredPatents.length} patents
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs text-slate-600 tabular-nums">
+                      Showing {visiblePatents.length} of {filteredPatents.length} patents
+                    </p>
+                    {filteredPatents.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleExportPatentsCsv}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-[11px] font-semibold text-[#0B1D48] hover:border-[#B8794B] transition-colors min-h-[32px]"
+                      >
+                        <Download className="w-3 h-3 text-[#B8794B]" aria-hidden="true" />
+                        <span>CSV</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {filteredPatents.length === 0 ? (
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-10 text-center">
-                    <p className="text-base font-semibold text-[#0F172A]">
+                  <div className="rounded-xl border border-[#E6DFD3] bg-white p-10 text-center">
+                    <p className="text-base font-semibold text-[#0B1D48]">
                       No patents match your filter criteria.
                     </p>
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="mt-4 px-4 py-2 rounded-lg bg-[#4C1D95] text-[#F8FAFC] text-sm font-medium"
+                      className="mt-4 px-4 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-sm font-medium"
                     >
                       Reset Filters
                     </button>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-[#FFFFFF]">
+                  <div className="overflow-x-auto rounded-xl border border-[#E6DFD3] bg-white">
                     <table className="w-full text-left border-collapse min-w-[760px]">
                       <thead>
-                        <tr className="border-b border-[#E2E8F0] bg-[#EEF2FF] text-xs font-semibold text-[#4C1D95]">
+                        <tr className="border-b border-[#E6DFD3] bg-[#FAF8F4] text-xs font-semibold text-[#0B1D48]">
                           <th className="py-3.5 px-4">No.</th>
                           <th className="py-3.5 px-4">Patent / Reg. ID</th>
                           <th className="py-3.5 px-4">Title of Invention</th>
@@ -1032,31 +1179,31 @@ export function ResearchAndPublicationsSection({
                           <th className="py-3.5 px-4">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                      <tbody className="divide-y divide-[#E6DFD3] text-sm">
                         {visiblePatents.map((pat) => (
                           <tr
                             key={pat.sn}
-                            className="hover:bg-[#F8FAFC]/80 transition-colors"
+                            className="hover:bg-[#FAF8F4]/70 transition-colors"
                           >
-                            <td className="py-3.5 px-4 font-mono text-xs text-[#475569] tabular-nums">
+                            <td className="py-3.5 px-4 font-mono text-xs text-slate-600 tabular-nums">
                               {pat.sn}
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-[#4C1D95] font-semibold tabular-nums whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono text-xs text-[#0B1D48] font-semibold tabular-nums whitespace-nowrap">
                               {pat.patentNo}
                             </td>
                             <td className="py-3.5 px-4 font-medium text-[#0F172A]">
                               <button
                                 type="button"
                                 onClick={() => openPatentModal(pat)}
-                                className="text-left hover:text-[#4C1D95] hover:underline underline-offset-4"
+                                className="text-left hover:text-[#641E32] hover:underline underline-offset-4"
                               >
                                 {pat.title}
                               </button>
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-[#475569]">
+                            <td className="py-3.5 px-4 text-xs text-slate-600">
                               {pat.field}
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-[#475569] tabular-nums whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
                               {pat.date}
                             </td>
                             <td className="py-3.5 px-4 text-xs text-[#0F172A]">
@@ -1066,8 +1213,8 @@ export function ResearchAndPublicationsSection({
                               <span
                                 className={
                                   pat.status === 'Granted'
-                                    ? 'text-[#4C1D95]'
-                                    : 'text-[#B45309]'
+                                    ? 'text-[#0B1D48]'
+                                    : 'text-[#B8794B]'
                                 }
                               >
                                 {pat.status}
@@ -1085,7 +1232,7 @@ export function ResearchAndPublicationsSection({
                     <button
                       type="button"
                       onClick={() => setShowAllRows((prev) => !prev)}
-                      className="px-6 py-2.5 rounded-lg border border-[#F59E0B] bg-[#FFFFFF] text-[#4C1D95] text-sm font-semibold hover:bg-[#4C1D95] hover:text-[#F8FAFC] transition-colors min-h-[44px]"
+                      className="px-6 py-2.5 rounded-lg border border-[#B8794B] bg-white text-[#0B1D48] text-sm font-semibold hover:bg-[#0B1D48] hover:text-[#FAF8F4] transition-colors min-h-[44px]"
                     >
                       {showAllRows
                         ? 'Show Top 10 Patents'
@@ -1101,7 +1248,7 @@ export function ResearchAndPublicationsSection({
                 {filteredBooks.map((book) => (
                   <article
                     key={book.sn}
-                    className="rounded-xl border border-[#B8794B]/30 bg-[#F8F5F0] p-5 flex flex-col sm:flex-row items-center sm:items-start gap-4 shadow-xs"
+                    className="rounded-xl border border-[#B8794B]/30 bg-[#FAF8F4] p-5 flex flex-col sm:flex-row items-center sm:items-start gap-4 shadow-xs"
                   >
                     <div className="shrink-0">
                       <Book3DCover
@@ -1123,14 +1270,14 @@ export function ResearchAndPublicationsSection({
                           {book.year}
                         </span>
                       </div>
-                      <h4 className="mt-2 font-editorial font-bold text-base text-[#252525] leading-snug">
+                      <h4 className="mt-2 font-editorial font-bold text-base text-[#0F172A] leading-snug">
                         {book.title}
                       </h4>
                       <p className="mt-1 text-xs font-semibold text-[#641E32]">
                         {book.publisher}
                       </p>
 
-                      <div className="mt-3 pt-2.5 border-t border-[#B8794B]/20 text-xs text-[#252525]/75 space-y-1">
+                      <div className="mt-3 pt-2.5 border-t border-[#B8794B]/20 text-xs text-slate-600 space-y-1">
                         <p>{book.audience}</p>
                         <p className="font-mono text-[#481525]">ISBN: {book.isbn}</p>
                       </div>
@@ -1143,17 +1290,17 @@ export function ResearchAndPublicationsSection({
             {activeTab === 'ip' && (
               <div className="mt-6 space-y-8">
                 <div>
-                  <h4 className="font-display font-bold text-xl text-[#4C1D95] mb-4">
+                  <h4 className="font-editorial font-bold text-xl text-[#0B1D48] mb-4">
                     Registered Software Copyrights (Government of India)
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {COPYRIGHTS_LIST.map((item) => (
                       <article
                         key={item.copyrightNo}
-                        className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5"
+                        className="rounded-xl border border-[#E6DFD3] bg-white p-5"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
-                          <span className="font-mono font-semibold text-[#4C1D95]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                          <span className="font-mono font-semibold text-[#0B1D48]">
                             {item.copyrightNo}
                           </span>
                           <span className="font-mono tabular-nums">
@@ -1163,10 +1310,10 @@ export function ResearchAndPublicationsSection({
                         <h5 className="mt-2 font-semibold text-base text-[#0F172A]">
                           {item.title}
                         </h5>
-                        <p className="mt-1 text-xs font-semibold text-[#B45309]">
+                        <p className="mt-1 text-xs font-semibold text-[#B8794B]">
                           {item.field}
                         </p>
-                        <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                        <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                           {item.details}
                         </p>
                       </article>
@@ -1175,17 +1322,17 @@ export function ResearchAndPublicationsSection({
                 </div>
 
                 <div>
-                  <h4 className="font-display font-bold text-xl text-[#4C1D95] mb-4">
+                  <h4 className="font-editorial font-bold text-xl text-[#0B1D48] mb-4">
                     Registered Trademarks
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {TRADEMARKS_LIST.map((tm) => (
                       <article
                         key={tm.trademarkNo}
-                        className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5"
+                        className="rounded-xl border border-[#E6DFD3] bg-white p-5"
                       >
-                        <div className="flex items-center justify-between text-xs text-[#475569]">
-                          <span className="font-mono font-semibold text-[#4C1D95]">
+                        <div className="flex items-center justify-between text-xs text-slate-600">
+                          <span className="font-mono font-semibold text-[#0B1D48]">
                             TM #{tm.trademarkNo} · {tm.classNo}
                           </span>
                           <span className="font-mono tabular-nums">
@@ -1207,24 +1354,24 @@ export function ResearchAndPublicationsSection({
                 {filteredGrants.map((grant) => (
                   <article
                     key={grant.sn}
-                    className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 flex flex-col justify-between"
+                    className="rounded-xl border border-[#E6DFD3] bg-white p-5 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-xs text-[#475569] tabular-nums">
+                        <span className="font-mono text-xs text-slate-600 tabular-nums">
                           Project #{String(grant.sn).padStart(2, '0')} · {grant.year}
                         </span>
-                        <span className="font-mono text-sm font-bold text-[#4C1D95] tabular-nums">
+                        <span className="font-mono text-sm font-bold text-[#0B1D48] tabular-nums">
                           {grant.grant}
                         </span>
                       </div>
                       <h4 className="mt-2 font-semibold text-base text-[#0F172A]">
                         {grant.title}
                       </h4>
-                      <p className="mt-1 text-xs font-semibold text-[#B45309]">
+                      <p className="mt-1 text-xs font-semibold text-[#B8794B]">
                         {grant.body}
                       </p>
-                      <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                         {grant.details}
                       </p>
                     </div>
@@ -1239,25 +1386,29 @@ export function ResearchAndPublicationsSection({
       {/* Innovation & Patents Showcase */}
       <section
         id="innovation"
-        className="scroll-mt-20 py-14 lg:py-18 bg-[#F8FAFC] border-b border-[#E2E8F0]"
+        className="scroll-mt-20 py-14 lg:py-18 bg-[#FAF8F4] border-b border-[#E6DFD3]"
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-center text-[#4C1D95]">
-            Innovation Ecosystem &amp; Global Intellectual Property
-          </h2>
+          <div className="text-center max-w-3xl mx-auto">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8794B]">
+              Patents · Copyrights · Trademarks
+            </p>
+            <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#0B1D48]">
+              Innovation Ecosystem &amp; Global Intellectual Property
+            </h2>
+          </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-6">
-              <div className="rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-6 sm:p-7">
-                <p className="text-center text-sm font-medium text-[#0F172A] mb-4">
+              <div className="rounded-xl bg-white border border-[#E6DFD3] shadow-xs p-6 sm:p-7">
+                <p className="text-center text-sm font-semibold text-[#0B1D48] mb-4">
                   Patents across 4 countries (granted + published)
                 </p>
                 <PatentsDonutChart />
               </div>
 
-              {/* Innovation Activities Card */}
-              <article className="rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-5 flex items-center gap-4">
-                <div className="w-20 h-20 rounded-lg overflow-hidden border border-[#E2E8F0] shrink-0 bg-[#F8FAFC]">
+              <article className="rounded-xl bg-white border border-[#E6DFD3] shadow-xs p-5 flex items-center gap-4">
+                <div className="w-20 h-20 rounded-lg overflow-hidden border border-[#E6DFD3] shrink-0 bg-[#FAF8F4]">
                   <SafeImage
                     src="/images/gallery/toycathon-evaluator-award.webp"
                     alt="Toycathon evaluator appreciation from six Government of India ministries"
@@ -1268,14 +1419,14 @@ export function ResearchAndPublicationsSection({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B8794B]">
                     <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>MoE Innovation Cell · ID {PROFILE.innovationAmbassadorId}</span>
                   </div>
-                  <h3 className="mt-1 text-sm font-bold text-[#4C1D95]">
+                  <h3 className="mt-1 text-sm font-bold text-[#0B1D48]">
                     3-Star IIC Lead &amp; SIH / Toycathon National Evaluator
                   </h3>
-                  <p className="mt-1 text-xs text-[#475569] leading-snug">
+                  <p className="mt-1 text-xs text-slate-600 leading-snug">
                     Led Institution Innovation Council to 3-Star MoE rating for 4 consecutive years; appreciated by 6 Union Ministries.
                   </p>
                 </div>
@@ -1284,13 +1435,13 @@ export function ResearchAndPublicationsSection({
 
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <h3 className="font-display font-bold text-xl text-[#4C1D95]">
+                <h3 className="font-editorial font-bold text-xl text-[#0B1D48]">
                   Featured granted patents (click for specification)
                 </h3>
                 <button
                   type="button"
                   onClick={() => jumpToDirectoryTab('patents')}
-                  className="text-xs font-semibold text-[#4C1D95] hover:text-[#F59E0B] underline underline-offset-4"
+                  className="text-xs font-semibold text-[#641E32] hover:text-[#B8794B] underline underline-offset-4"
                 >
                   Inspect all {PATENTS_LIST.length} patent records ↑
                 </button>
@@ -1306,12 +1457,12 @@ export function ResearchAndPublicationsSection({
                       key={patent.title}
                       type="button"
                       onClick={() => matchedPatent && openPatentModal(matchedPatent)}
-                      className="academic-card text-left rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs px-5 py-4 hover:border-[#F59E0B]"
+                      className="academic-card text-left rounded-xl bg-white border border-[#E6DFD3] shadow-xs px-5 py-4 hover:border-[#B8794B]"
                     >
                       <h4 className="text-sm sm:text-[15px] font-bold text-[#0F172A] leading-snug">
                         {patent.title}
                       </h4>
-                      <p className="mt-1.5 text-xs font-semibold text-[#B45309]">
+                      <p className="mt-1.5 text-xs font-semibold text-[#B8794B]">
                         {patent.meta}
                       </p>
                     </button>
@@ -1319,7 +1470,7 @@ export function ResearchAndPublicationsSection({
                 })}
               </div>
 
-              <p className="mt-4 text-xs text-[#475569] leading-relaxed">
+              <p className="mt-4 text-xs text-slate-600 leading-relaxed">
                 Copyrighted software: PyD Online Python Interpreter · Police File
                 Handler · Animal Rescue System · FINOSTAT · Hypothesis Testing R Suite · KMinCC.Online
               </p>
@@ -1328,21 +1479,26 @@ export function ResearchAndPublicationsSection({
         </div>
       </section>
 
-      {/* Books Showcase (Premium 3D Author's Library) */}
+      {/* Books Showcase */}
       <BooksLibrarySection
         onOpenDirectoryBooks={() => jumpToDirectoryTab('books')}
       />
 
-      {/* Research & Consultancy Grants (₹68 Lakh Reconciled) */}
-      <section className="py-14 lg:py-18 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+      {/* Research & Consultancy Grants */}
+      <section className="py-14 lg:py-18 bg-[#FAF8F4] border-b border-[#E6DFD3]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-center text-[#4C1D95]">
-            Research &amp; consultancy grants of ₹68 lakh
-          </h2>
+          <div className="text-center max-w-3xl mx-auto">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8794B]">
+              Sponsored R&amp;D &amp; Training Grants
+            </p>
+            <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#0B1D48]">
+              Research &amp; consultancy grants of ₹68.54 lakh
+            </h2>
+          </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-6 sm:p-7">
-              <p className="text-center text-sm font-medium text-[#0F172A] mb-6">
+            <div className="lg:col-span-7 rounded-xl bg-white border border-[#E6DFD3] shadow-xs p-6 sm:p-7">
+              <p className="text-center text-sm font-semibold text-[#0B1D48] mb-6">
                 Grant received (₹ lakh)
               </p>
 
@@ -1357,9 +1513,9 @@ export function ResearchAndPublicationsSection({
                       <p className="sm:col-span-5 text-xs sm:text-[13px] font-medium text-[#0F172A] sm:text-right leading-snug">
                         {item.label}
                       </p>
-                      <div className="sm:col-span-7 flex items-center gap-2.5 border-l-2 border-[#7E8A84] pl-2 py-1">
+                      <div className="sm:col-span-7 flex items-center gap-2.5 border-l border-[#D8CFC2] pl-2.5 py-1">
                         <div
-                          className="h-9 bg-[#4C1D95] rounded-r-xs transition-all"
+                          className="h-9 bg-[#0B1D48] rounded-r-sm transition-all"
                           style={{ width: `${widthPct}%` }}
                           aria-label={`${item.label}: ₹${item.amount} lakh`}
                         />
@@ -1372,20 +1528,20 @@ export function ResearchAndPublicationsSection({
                 })}
               </div>
 
-              <p className="mt-5 font-display italic text-xs text-[#475569]">
+              <p className="mt-5 font-editorial italic text-xs text-slate-600">
                 {PROFILE.grantsReconciliationNote}
               </p>
             </div>
 
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display font-bold text-xl text-[#4C1D95]">
+                <h3 className="font-editorial font-bold text-xl text-[#0B1D48]">
                   Funding partners
                 </h3>
                 <button
                   type="button"
                   onClick={() => jumpToDirectoryTab('grants')}
-                  className="text-xs font-semibold text-[#4C1D95] hover:text-[#F59E0B] underline underline-offset-4"
+                  className="text-xs font-semibold text-[#641E32] hover:text-[#B8794B] underline underline-offset-4"
                 >
                   All 11 grants ↑
                 </button>
@@ -1398,20 +1554,20 @@ export function ResearchAndPublicationsSection({
                 return (
                   <article
                     key={group.category}
-                    className="rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs p-5 flex items-center gap-4"
+                    className="rounded-xl bg-white border border-[#E6DFD3] shadow-xs p-5 flex items-center gap-4"
                   >
                     <div
                       className={`w-12 h-12 rounded-full flex items-center justify-center text-white shrink-0 ${
-                        isGold ? 'bg-[#F59E0B]' : 'bg-[#4C1D95]'
+                        isGold ? 'bg-[#641E32]' : 'bg-[#0B1D48]'
                       }`}
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-base font-bold text-[#4C1D95]">
+                      <h4 className="text-base font-bold text-[#0B1D48]">
                         {group.category}
                       </h4>
-                      <p className="mt-1 text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+                      <p className="mt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                         {group.partners}
                       </p>
                     </div>
@@ -1423,28 +1579,28 @@ export function ResearchAndPublicationsSection({
         </div>
       </section>
 
-      {/* Publication Detail Modal */}
+      {/* Publication Detail & Citation Modal */}
       {selectedPublication && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="pub-modal-title"
-          className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#090D26]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={closeDetailModal}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-[#FAF8F4] border border-[#C69A58]/40 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 bg-[#FFFFFF] border-b border-[#E2E8F0] flex items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-                <span className="font-mono font-bold text-[#4C1D95]">
+            <div className="px-6 py-4 bg-white border-b border-[#E6DFD3] flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span className="font-mono font-bold text-[#0B1D48]">
                   Paper #{String(selectedPublication.id).padStart(2, '0')}
                 </span>
                 {selectedPublication.pubType && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[#B45309]">
+                    <span className="font-semibold text-[#B8794B]">
                       {selectedPublication.pubType}
                     </span>
                   </>
@@ -1452,7 +1608,7 @@ export function ResearchAndPublicationsSection({
                 {selectedPublication.indexing && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[#4C1D95]">
+                    <span className="font-semibold text-[#481525]">
                       {selectedPublication.indexing}
                     </span>
                   </>
@@ -1467,7 +1623,7 @@ export function ResearchAndPublicationsSection({
                 type="button"
                 onClick={closeDetailModal}
                 aria-label="Close publication details"
-                className="w-9 h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#4C1D95] hover:bg-[#E2E8F0]/60 flex items-center justify-center"
+                className="w-9 h-9 rounded-lg border border-[#E6DFD3] bg-[#FAF8F4] text-[#0B1D48] hover:bg-[#E6DFD3]/50 flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1476,48 +1632,48 @@ export function ResearchAndPublicationsSection({
             <div className="p-6 space-y-4">
               <h3
                 id="pub-modal-title"
-                className="font-display font-bold text-xl sm:text-2xl text-[#4C1D95] leading-snug"
+                className="font-editorial font-bold text-xl sm:text-2xl text-[#0B1D48] leading-snug"
               >
                 {selectedPublication.title}
               </h3>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 text-xs">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-white border border-[#E6DFD3] p-4 text-xs">
                 <div>
-                  <dt className="text-[#475569]">Venue / Journal / Proceedings</dt>
+                  <dt className="text-slate-600">Venue / Journal / Proceedings</dt>
                   <dd className="mt-0.5 font-semibold text-[#0F172A]">
                     {selectedPublication.venue}
                   </dd>
                 </div>
                 {selectedPublication.publisher && (
                   <div>
-                    <dt className="text-[#475569]">Publisher</dt>
+                    <dt className="text-slate-600">Publisher</dt>
                     <dd className="mt-0.5 font-semibold text-[#0F172A]">
                       {selectedPublication.publisher}
                     </dd>
                   </div>
                 )}
                 <div>
-                  <dt className="text-[#475569]">Research Domain &amp; Indexing</dt>
-                  <dd className="mt-0.5 font-semibold text-[#B45309]">
+                  <dt className="text-slate-600">Research Domain &amp; Indexing</dt>
+                  <dd className="mt-0.5 font-semibold text-[#B8794B]">
                     {selectedPublication.topic}
                     {selectedPublication.indexing ? ` · ${selectedPublication.indexing}` : ''}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#475569]">ISSN / ISBN</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-[#4C1D95]">
+                  <dt className="text-slate-600">ISSN / ISBN</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-[#0B1D48]">
                     {selectedPublication.issnOrIsbn}
                   </dd>
                 </div>
                 {selectedPublication.doi && (
                   <div className="sm:col-span-2">
-                    <dt className="text-[#475569]">Verified DOI</dt>
-                    <dd className="mt-0.5 font-mono font-semibold text-[#4C1D95]">
+                    <dt className="text-slate-600">Verified DOI</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-[#0B1D48]">
                       <a
                         href={`https://doi.org/${selectedPublication.doi}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline underline-offset-4 hover:text-[#F59E0B]"
+                        className="underline underline-offset-4 hover:text-[#641E32]"
                       >
                         https://doi.org/{selectedPublication.doi}
                       </a>
@@ -1526,13 +1682,57 @@ export function ResearchAndPublicationsSection({
                 )}
               </dl>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {/* Interactive Citation Formatter (APA / BibTeX) */}
+              <div className="rounded-xl bg-white border border-[#E6DFD3] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#0B1D48]">
+                    Ready-to-Use Citation
+                  </span>
+                  <div className="inline-flex rounded-lg bg-[#FAF8F4] border border-[#E6DFD3] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCitationFormat('apa');
+                        setCopiedCitation(false);
+                      }}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                        citationFormat === 'apa'
+                          ? 'bg-[#0B1D48] text-white'
+                          : 'text-slate-600 hover:text-[#0B1D48]'
+                      }`}
+                    >
+                      APA
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCitationFormat('bibtex');
+                        setCopiedCitation(false);
+                      }}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                        citationFormat === 'bibtex'
+                          ? 'bg-[#0B1D48] text-white'
+                          : 'text-slate-600 hover:text-[#0B1D48]'
+                      }`}
+                    >
+                      BibTeX
+                    </button>
+                  </div>
+                </div>
+                <pre className="p-3 rounded-lg bg-[#FAF8F4] border border-[#E6DFD3] text-[11.5px] font-mono text-slate-800 whitespace-pre-wrap break-words leading-relaxed">
+                  {citationFormat === 'bibtex'
+                    ? formatBibtexCitation(selectedPublication)
+                    : formatApaCitation(selectedPublication)}
+                </pre>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 {getSafeExternalUrl(selectedPublication.primaryUrl) && (
                   <a
                     href={getSafeExternalUrl(selectedPublication.primaryUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#4C1D95] text-[#F8FAFC] text-xs font-semibold hover:bg-[#0F172A]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-xs font-semibold hover:bg-[#481525]"
                   >
                     <span>Open Publisher Page</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1544,7 +1744,7 @@ export function ResearchAndPublicationsSection({
                     href={getSafeExternalUrl(selectedPublication.secondaryUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#4C1D95] text-xs font-semibold hover:bg-[#EEF2FF]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E6DFD3] bg-white text-[#0B1D48] text-xs font-semibold hover:border-[#B8794B]"
                   >
                     <span>Journal Index</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1554,14 +1754,18 @@ export function ResearchAndPublicationsSection({
                 <button
                   type="button"
                   onClick={() => handleCopyCitation(selectedPublication)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#F59E0B] bg-[#F8FAFC] text-[#4C1D95] text-xs font-semibold hover:bg-[#E2E8F0]/60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#B8794B] bg-white text-[#0B1D48] text-xs font-semibold hover:bg-[#FAF8F4]"
                 >
                   {copiedCitation ? (
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-[#16A34A]" aria-hidden="true" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  <span>{copiedCitation ? 'Citation Copied' : 'Copy Citation'}</span>
+                  <span>
+                    {copiedCitation
+                      ? 'Copied'
+                      : `Copy ${citationFormat === 'bibtex' ? 'BibTeX' : 'APA'}`}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1575,24 +1779,24 @@ export function ResearchAndPublicationsSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="patent-modal-title"
-          className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#090D26]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={closeDetailModal}
         >
           <div
-            className="w-full max-w-xl rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-2xl overflow-hidden"
+            className="w-full max-w-xl rounded-2xl bg-[#FAF8F4] border border-[#C69A58]/40 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 bg-[#FFFFFF] border-b border-[#E2E8F0] flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs text-[#475569]">
-                <span className="font-mono font-bold text-[#4C1D95]">
+            <div className="px-6 py-4 bg-white border-b border-[#E6DFD3] flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2 text-xs text-slate-600">
+                <span className="font-mono font-bold text-[#0B1D48]">
                   Patent #{selectedPatent.sn}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span
                   className={
                     selectedPatent.status === 'Granted'
-                      ? 'font-semibold text-[#4C1D95]'
-                      : 'font-semibold text-[#B45309]'
+                      ? 'font-semibold text-[#0B1D48]'
+                      : 'font-semibold text-[#B8794B]'
                   }
                 >
                   {selectedPatent.status}
@@ -1603,7 +1807,7 @@ export function ResearchAndPublicationsSection({
                 type="button"
                 onClick={closeDetailModal}
                 aria-label="Close patent details"
-                className="w-9 h-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#4C1D95] hover:bg-[#E2E8F0]/60 flex items-center justify-center"
+                className="w-9 h-9 rounded-lg border border-[#E6DFD3] bg-[#FAF8F4] text-[#0B1D48] hover:bg-[#E6DFD3]/50 flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1612,39 +1816,39 @@ export function ResearchAndPublicationsSection({
             <div className="p-6 space-y-4">
               <h3
                 id="patent-modal-title"
-                className="font-display font-bold text-xl sm:text-2xl text-[#4C1D95] leading-snug"
+                className="font-editorial font-bold text-xl sm:text-2xl text-[#0B1D48] leading-snug"
               >
                 {selectedPatent.title}
               </h3>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] p-4 text-xs">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-xl bg-white border border-[#E6DFD3] p-4 text-xs">
                 <div>
-                  <dt className="text-[#475569]">Patent / Registration No.</dt>
-                  <dd className="mt-0.5 font-mono font-bold text-[#4C1D95]">
+                  <dt className="text-slate-600">Patent / Registration No.</dt>
+                  <dd className="mt-0.5 font-mono font-bold text-[#0B1D48]">
                     {selectedPatent.patentNo}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#475569]">Jurisdiction / Country</dt>
+                  <dt className="text-slate-600">Jurisdiction / Country</dt>
                   <dd className="mt-0.5 font-semibold text-[#0F172A]">
                     {selectedPatent.country}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#475569]">Field / Classification</dt>
+                  <dt className="text-slate-600">Field / Classification</dt>
                   <dd className="mt-0.5 font-semibold text-[#0F172A]">
                     {selectedPatent.field}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#475569]">Grant / Publication Date</dt>
+                  <dt className="text-slate-600">Grant / Publication Date</dt>
                   <dd className="mt-0.5 font-mono font-semibold text-[#0F172A]">
                     {selectedPatent.date}
                   </dd>
                 </div>
                 {selectedPatent.inventors && (
                   <div className="sm:col-span-2">
-                    <dt className="text-[#475569]">Inventors / Attribution</dt>
+                    <dt className="text-slate-600">Inventors / Attribution</dt>
                     <dd className="mt-0.5 font-semibold text-[#0F172A]">
                       {selectedPatent.inventors}
                     </dd>

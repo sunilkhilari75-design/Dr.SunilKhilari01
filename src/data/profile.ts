@@ -11,8 +11,8 @@ import type {
 export const PROFILE = {
   name: 'Dr. Sunil Khilari',
   brandLogoUrl: '/images/brand-logo.webp',
-  domain: 'dr.sunilkhilari.co.in',
-  domainHref: 'https://dr.sunilkhilari.co.in',
+  domain: 'drsunilkhilari.co.in',
+  domainHref: 'https://drsunilkhilari.co.in',
   tagline: 'Educator | Researcher | Technology Innovator',
   heroCredLine:
     'PhD, MCA, MBA | Associate Professor & PhD Research Guide (SPPU) | 30 years across industry and academia',
@@ -415,10 +415,10 @@ export const SELECTED_PUBLICATIONS = [
 ] as const;
 
 export const PATENTS_BY_COUNTRY = [
-  { country: 'India', count: 17, color: '#4C1D95' },
-  { country: 'UK', count: 3, color: '#F59E0B' },
-  { country: 'Germany', count: 2, color: '#4F46E5' },
-  { country: 'Australia', count: 1, color: '#1E3A8A' },
+  { country: 'India', count: 17, color: '#0B1D48' },
+  { country: 'UK', count: 3, color: '#B8794B' },
+  { country: 'Germany', count: 2, color: '#641E32' },
+  { country: 'Australia', count: 1, color: '#475569' },
 ] as const;
 
 export const FEATURED_GRANTED_PATENTS = [

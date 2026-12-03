@@ -15,6 +15,7 @@ import {
   Mail,
   Microscope,
   Phone,
+  Search,
   Share2,
   Star,
   Trophy,
@@ -32,6 +33,7 @@ import { assetUrl } from '../utils/assetUrl';
 
 interface HeroSectionProps {
   onNavigate: (sectionId: NavSectionId) => void;
+  onOpenQuickSearch: () => void;
 }
 
 interface HeroStatConfig {
@@ -82,33 +84,33 @@ function AnimatedKpiItem({ stat }: { stat: HeroStatConfig }) {
     <div
       ref={ref}
       title={stat.tooltip}
-      className="flex items-center justify-start sm:justify-center gap-2.5 sm:gap-3.5 px-1.5 sm:px-3 py-1.5 sm:py-1"
+      className="flex items-center justify-start sm:justify-center gap-2.5 sm:gap-3.5 px-2 sm:px-3 py-1.5 sm:py-1"
     >
       <div className="shrink-0" aria-hidden="true">
         {stat.id === 'patents' && (
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-[#F59E0B]">
-            <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FAF8F4] border border-[#C69A58]/40 flex items-center justify-center text-[#B8794B]">
+            <Trophy className="w-5 h-5" />
           </div>
         )}
         {stat.id === 'papers' && (
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-[#2563EB]">
-            <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FAF8F4] border border-[#0B1D48]/20 flex items-center justify-center text-[#0B1D48]">
+            <FileText className="w-5 h-5" />
           </div>
         )}
         {stat.id === 'books' && (
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-[#0F172A]">
-            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#D97706]" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FAF8F4] border border-[#481525]/25 flex items-center justify-center text-[#481525]">
+            <BookOpen className="w-5 h-5" />
           </div>
         )}
         {stat.id === 'grants' && (
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-violet-50 border border-violet-200/70 flex items-center justify-center text-[#6D28D9]">
-            <Users className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FAF8F4] border border-[#C69A58]/40 flex items-center justify-center text-[#9E610E]">
+            <Users className="w-5 h-5" />
           </div>
         )}
       </div>
 
       <div className="min-w-0">
-        <p className="font-extrabold text-xl sm:text-2xl lg:text-[1.7rem] text-[#0F172A] leading-none tabular-nums tracking-tight">
+        <p className="font-extrabold text-xl sm:text-2xl lg:text-[1.7rem] text-[#0B1D48] leading-none tabular-nums tracking-tight">
           {count}
           {stat.suffix && (
             <span className="text-base sm:text-xl lg:text-[1.4rem] font-extrabold">{stat.suffix}</span>
@@ -122,15 +124,14 @@ function AnimatedKpiItem({ stat }: { stat: HeroStatConfig }) {
   );
 }
 
-
-export function HeroSection({ onNavigate }: HeroSectionProps) {
+export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="scroll-mt-20 relative bg-gradient-to-b from-[#F8FAFC] via-[#F4F6FB] to-[#EEF2FF]/65 overflow-hidden border-b border-slate-200"
+      className="scroll-mt-20 relative bg-gradient-to-b from-[#FAF8F4] via-[#F7F4ED] to-[#EFEAE0]/70 overflow-hidden border-b border-[#E6DFD3]"
     >
       {/* Top Hero Stage */}
-      <div className="relative md:min-h-[430px] lg:min-h-[510px] flex items-stretch overflow-hidden">
+      <div className="relative md:min-h-[430px] lg:min-h-[505px] flex items-stretch overflow-hidden">
         {/* Bright Daytime Campus Building & Sky Backdrop */}
         <div
           aria-hidden="true"
@@ -147,16 +148,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-[42%_42%] opacity-85 lg:opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/90 via-28% to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#F8FAFC]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F4] via-[#FAF8F4]/92 via-28% to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#FAF8F4]/75 to-transparent" />
         </div>
 
-
-        {/* Left Foliage Accent (Top-Left) */}
+        {/* Left Foliage Accent */}
         <svg
           aria-hidden="true"
           viewBox="0 0 180 180"
-          className="hidden lg:block absolute top-3 left-0 w-32 h-32 pointer-events-none opacity-85"
+          className="hidden lg:block absolute top-3 left-0 w-32 h-32 pointer-events-none opacity-80"
         >
           <g fill="#4D7C0F" fillOpacity="0.8">
             <ellipse cx="14" cy="48" rx="18" ry="8" transform="rotate(-24 14 48)" />
@@ -171,7 +171,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </g>
         </svg>
 
-        {/* Bottom-Left Realistic 3D Hardcover Book Bunch */}
+        {/* Bottom-Left Hardcover Book Bunch */}
         <div
           aria-hidden="true"
           className="hidden lg:block absolute bottom-7 left-2 w-32 lg:w-36 pointer-events-none select-none z-10"
@@ -183,24 +183,30 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             height={422}
             loading="eager"
             decoding="async"
-            className="w-full h-auto object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.22)]"
+            className="w-full h-auto object-contain drop-shadow-[0_12px_18px_rgba(11,29,72,0.22)]"
           />
         </div>
 
-        {/* Subtle bottom-edge neutral vignette for motto contrast on tablet & desktop */}
+        {/* Subtle Bottom-Edge Vignette for Motto Contrast */}
         <div
           aria-hidden="true"
           className="hidden md:block absolute inset-x-0 bottom-0 h-36 lg:h-40 bg-gradient-to-t from-black/50 via-black/18 to-transparent pointer-events-none"
         />
 
-        {/* Foreground Content Container: Stacked cleanly on Mobile, Balanced 2-Col Split on Tablet/iPad & Laptop */}
+        {/* Foreground Content Container */}
         <div className="relative z-10 max-w-[1380px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 lg:pt-8 pb-0 flex flex-col md:grid md:grid-cols-12 md:gap-4 items-stretch">
           {/* Left Typographic Stack */}
           <div className="md:col-span-6 w-full pb-5 md:pb-16 lg:pb-24 self-center animate-fade-up">
-            {/* High-Impact Academic Display Headline */}
-            <h1 className="font-editorial font-bold text-[2.05rem] sm:text-4xl md:text-[2.2rem] lg:text-[3.35rem] tracking-tight leading-[1.08] text-[#0F172A]">
+            {/* Unboxed Editorial Credentials Lead */}
+            <p className="mb-2.5 text-xs sm:text-[13px] font-semibold text-[#641E32] tracking-wide">
+              Associate Professor <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span> PhD Research Guide (SPPU){' '}
+              <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span> 30 Years Experience
+            </p>
+
+            {/* Primary Display Headline */}
+            <h1 className="font-editorial font-bold text-[2.05rem] sm:text-4xl md:text-[2.2rem] lg:text-[3.3rem] tracking-tight leading-[1.08] text-[#0B1D48]">
               <span className="block">Research. Innovation.</span>
-              <span className="inline-flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-[#C26D1F]">
+              <span className="inline-flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 text-[#9E610E]">
                 <span>Education.</span>
                 <svg
                   aria-hidden="true"
@@ -209,7 +215,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 >
                   <path
                     d="M4 17 Q88 2 174 11"
-                    stroke="#F59E0B"
+                    stroke="#C69A58"
                     strokeWidth="4.2"
                     fill="none"
                     strokeLinecap="round"
@@ -220,57 +226,55 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
             {/* Author Identity & Roles */}
             <div className="mt-3 sm:mt-4">
-              <p className="text-[1.75rem] sm:text-3xl md:text-[1.95rem] lg:text-[2.55rem] font-extrabold tracking-tight leading-tight text-[#0F172A]">
-                Dr. <span className="text-[#6D28D9]">Sunil</span> Khilari
+              <p className="text-[1.75rem] sm:text-3xl md:text-[1.95rem] lg:text-[2.55rem] font-extrabold tracking-tight leading-tight text-[#0B1D48]">
+                Dr. <span className="text-[#641E32]">Sunil</span> Khilari
               </p>
-              <p className="mt-1 text-[13px] sm:text-[15px] lg:text-[16px] font-semibold text-[#1E293B] tracking-wide">
-                Educator <span className="mx-1 sm:mx-1.5 text-slate-400 font-normal">|</span> Researcher{' '}
-                <span className="mx-1 sm:mx-1.5 text-slate-400 font-normal">|</span> Technology Innovator
+              <p className="mt-1 text-[13px] sm:text-[15px] lg:text-[16px] font-semibold text-slate-800 tracking-wide">
+                Educator <span className="mx-1 sm:mx-1.5 text-[#B8794B] font-normal">·</span> Researcher{' '}
+                <span className="mx-1 sm:mx-1.5 text-[#B8794B] font-normal">·</span> Technology Innovator
               </p>
             </div>
 
-            {/* Concise Research & Education Vision */}
-            <p className="mt-2.5 sm:mt-3 max-w-[50ch] text-[13.5px] sm:text-[15px] lg:text-[16px] font-medium text-[#334155] leading-relaxed">
+            {/* Research & Education Vision */}
+            <p className="mt-2.5 sm:mt-3 max-w-[50ch] text-[13.5px] sm:text-[15px] lg:text-[16px] font-medium text-slate-700 leading-relaxed">
               Connecting Computer Science, Emerging Technologies and Real-World
               Applications for a Smarter, Sustainable Future.
             </p>
 
-            {/* 2 Action Buttons */}
+            {/* Clear Primary CTA + Clean Secondary Controls */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('research')}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#4338CA] text-white text-xs sm:text-sm font-semibold shadow-[0_8px_22px_rgba(109,40,217,0.35)] hover:shadow-[0_10px_28px_rgba(109,40,217,0.45)] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#0B1D48] text-[#FAF8F4] text-xs sm:text-sm font-semibold border border-[#C69A58]/50 shadow-[0_8px_22px_rgba(11,29,72,0.28)] hover:bg-[#481525] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
               >
-                <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Know More</span>
+                <UserCheck className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
+                <span>Explore Research</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('about')}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border border-slate-700/75 text-[#0F172A] text-xs sm:text-sm font-semibold shadow-xs hover:bg-slate-50 hover:border-[#6D28D9] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white border border-[#B8794B]/45 text-[#0B1D48] text-xs sm:text-sm font-semibold shadow-xs hover:border-[#0B1D48] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
               >
-                <FileCheck2 className="w-4 h-4 text-[#0F172A] shrink-0" aria-hidden="true" />
+                <FileCheck2 className="w-4 h-4 text-[#641E32] shrink-0" aria-hidden="true" />
                 <span>View Profile</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('nobel-laureates')}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-[#481525] border border-[#C69A58]/50 text-[#F8F5F0] text-xs sm:text-sm font-semibold shadow-xs hover:bg-[#641E32] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FAF8F4]/95 border border-[#481525]/30 text-[#481525] text-xs sm:text-sm font-semibold hover:bg-[#481525] hover:text-[#FAF8F4] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
               >
-                <Atom className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
-                <span>Interaction with Nobel Laureates</span>
+                <Atom className="w-4 h-4 text-[#B8794B] shrink-0" aria-hidden="true" />
+                <span>Nobel Laureates</span>
               </button>
             </div>
           </div>
 
-          {/* Right Portrait + Motto Showcase (Dedicated Campus Stage Card on Mobile, Seamless Backdrop on Tablet/Laptop) */}
-          <div className="md:col-span-6 w-full self-end relative rounded-2xl md:rounded-none overflow-hidden md:overflow-visible bg-slate-900 md:bg-transparent mb-2 md:mb-0">
-            {/* Mobile-only dedicated campus backdrop inside the portrait card */}
+          {/* Right Portrait + Motto Showcase */}
+          <div className="md:col-span-6 w-full self-end relative rounded-2xl md:rounded-none overflow-hidden md:overflow-visible bg-[#090D26] md:bg-transparent mb-2 md:mb-0">
             <div aria-hidden="true" className="md:hidden absolute inset-0 pointer-events-none">
               <img
                 src={assetUrl('/images/hero/campus-sky-clean.webp')}
@@ -293,15 +297,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="block w-full h-auto object-contain object-bottom drop-shadow-[0_12px_26px_rgba(15,23,42,0.38)] select-none"
+                  className="block w-full h-auto object-contain object-bottom drop-shadow-[0_12px_26px_rgba(11,29,72,0.38)] select-none"
                 />
               </div>
 
               <div className="relative z-20 text-left pb-4 sm:pb-6 md:pb-12 lg:pb-16 -ml-4 sm:-ml-2 lg:-ml-4 pr-1 sm:pr-0 shrink-0">
-                <p className="font-script font-bold text-[1.45rem] sm:text-3xl md:text-[1.45rem] lg:text-[2.15rem] leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                <p className="font-script font-bold text-[1.45rem] sm:text-3xl md:text-[1.45rem] lg:text-[2.15rem] leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                   <span className="block">Learn</span>
                   <span className="block ml-1.5 sm:ml-2">Innovate</span>
-                  <span className="block ml-3 sm:ml-4 text-[#F8FAFC]">Transform...</span>
+                  <span className="block ml-3 sm:ml-4 text-[#FAF8F4]">Transform...</span>
                 </p>
                 <svg
                   aria-hidden="true"
@@ -310,14 +314,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 >
                   <path
                     d="M4 15 Q82 3 160 6"
-                    stroke="#F59E0B"
+                    stroke="#C69A58"
                     strokeWidth="3.2"
                     fill="none"
                     strokeLinecap="round"
                   />
                   <path
                     d="M22 18 Q92 9 152 10"
-                    stroke="#FBBF24"
+                    stroke="#E9DFC1"
                     strokeWidth="1.6"
                     fill="none"
                     strokeLinecap="round"
@@ -329,10 +333,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Floating Frosted White Pill KPI Bar (Clean Spacing on Mobile, Overlapping Bottom Seam on Tablet & Laptop) */}
+      {/* Floating Frosted White KPI Bar */}
       <div className="relative z-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-3 md:-mt-6 lg:-mt-10">
-        <div className="rounded-2xl sm:rounded-3xl lg:rounded-full bg-white/95 backdrop-blur-md border border-slate-200/85 shadow-[0_14px_42px_rgba(15,23,42,0.11)] px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 lg:py-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-0 md:divide-x md:divide-slate-200">
+        <div className="rounded-2xl bg-white/96 backdrop-blur-md border border-[#C69A58]/40 shadow-[0_14px_42px_rgba(11,29,72,0.1)] px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-0 md:divide-x md:divide-[#E6DFD3]">
             {HERO_STATS.map((stat) => (
               <AnimatedKpiItem key={stat.id} stat={stat} />
             ))}
@@ -340,35 +344,33 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* 4 Feature Showcase Cards matching Reference Image */}
+      {/* 4 Feature Showcase Cards */}
       <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
           {/* Card 1: About Me + Sprouting Soil Illustration */}
-          <article className="academic-card relative rounded-2xl bg-white border border-slate-200/90 shadow-[0_10px_28px_rgba(15,23,42,0.06)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
-            {/* Bottom-right Violet + Golden Soil & Sprout Corner Visual */}
+          <article className="academic-card relative rounded-2xl bg-white border border-[#E6DFD3] shadow-[0_10px_28px_rgba(11,29,72,0.05)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
             <svg
               aria-hidden="true"
               viewBox="0 0 220 180"
               className="absolute bottom-0 right-0 w-44 h-36 pointer-events-none"
             >
               <defs>
-                <linearGradient id="card1-purple-wave" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.82" />
+                <linearGradient id="card1-navy-wave" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#0B1D48" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#481525" stopOpacity="0.72" />
                 </linearGradient>
                 <linearGradient id="card1-gold-wave" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#FDE68A" stopOpacity="0.25" />
+                  <stop offset="0%" stopColor="#C69A58" stopOpacity="0.82" />
+                  <stop offset="100%" stopColor="#F3E5C8" stopOpacity="0.3" />
                 </linearGradient>
                 <linearGradient id="soil-mound" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#78350F" />
                   <stop offset="100%" stopColor="#291205" />
                 </linearGradient>
               </defs>
-              <path d="M120 180 Q155 75 220 20 L220 180 Z" fill="url(#card1-purple-wave)" />
+              <path d="M120 180 Q155 75 220 20 L220 180 Z" fill="url(#card1-navy-wave)" />
               <path d="M55 180 Q145 140 220 95 L220 180 Z" fill="url(#card1-gold-wave)" />
               <path d="M85 180 Q155 112 220 132 L220 180 Z" fill="url(#soil-mound)" />
-              {/* Green Sprout */}
               <g className="animate-float-soft">
                 <path d="M168 134 Q167 104 168 92" stroke="#65A30D" strokeWidth="3.5" fill="none" strokeLinecap="round" />
                 <path d="M168 102 C150 96, 140 82, 146 72 C158 72, 168 85, 168 102 Z" fill="#84CC16" />
@@ -379,10 +381,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
             <div className="relative z-10">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0F172A]">
+                <span className="w-8 h-8 rounded-lg bg-[#FAF8F4] border border-[#E6DFD3] flex items-center justify-center text-[#0B1D48]">
                   <ImageIcon className="w-4 h-4" aria-hidden="true" />
                 </span>
-                <h2 className="font-bold text-xl text-[#0F172A]">About Me</h2>
+                <h2 className="font-bold text-xl text-[#0B1D48]">About Me</h2>
               </div>
 
               <p className="mt-3 text-[13px] text-slate-600 leading-relaxed pr-10">
@@ -396,7 +398,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('about')}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#090D16] text-white text-xs font-semibold hover:bg-[#1E1B4B] transition-colors shadow-xs min-h-[38px]"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-xs font-semibold hover:bg-[#481525] transition-colors shadow-xs min-h-[38px]"
               >
                 <span>Read More</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -405,33 +407,32 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </article>
 
           {/* Card 2: Professional Journey */}
-          <article className="academic-card relative rounded-2xl bg-white border border-slate-200/90 shadow-[0_10px_28px_rgba(15,23,42,0.06)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
-            {/* Warm Golden Diagonal Corner Accent */}
+          <article className="academic-card relative rounded-2xl bg-white border border-[#E6DFD3] shadow-[0_10px_28px_rgba(11,29,72,0.05)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
             <div
               aria-hidden="true"
-              className="absolute -bottom-8 -right-8 w-44 h-36 rounded-tl-[80px] bg-gradient-to-tl from-[#FDE68A]/70 via-[#FEF3C7]/45 to-transparent pointer-events-none"
+              className="absolute -bottom-8 -right-8 w-44 h-36 rounded-tl-[80px] bg-gradient-to-tl from-[#E9DFC1]/70 via-[#FAF8F4]/50 to-transparent pointer-events-none"
             />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0F172A]">
+                <span className="w-8 h-8 rounded-lg bg-[#FAF8F4] border border-[#E6DFD3] flex items-center justify-center text-[#481525]">
                   <Briefcase className="w-4 h-4" aria-hidden="true" />
                 </span>
-                <h2 className="font-bold text-xl text-[#0F172A]">Professional Journey</h2>
+                <h2 className="font-bold text-xl text-[#0B1D48]">Professional Journey</h2>
               </div>
 
               <div className="mt-4 relative pl-5 space-y-2.5">
                 <span
                   aria-hidden="true"
-                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-slate-200"
+                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#E6DFD3]"
                 />
 
                 <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#F59E0B] ring-2 ring-white"
+                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#B8794B] ring-2 ring-white"
                   />
-                  <p className="text-xs font-bold text-[#0F172A]">Feb 2024 – Present</p>
+                  <p className="text-xs font-bold text-[#0B1D48]">Feb 2024 – Present</p>
                   <p className="text-[11.5px] text-slate-600 leading-snug">
                     <span className="font-semibold text-[#0F172A]">Asso. Professor</span> – Navsahyadri Group of Institutions, Pune
                   </p>
@@ -440,9 +441,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#F59E0B] ring-2 ring-white"
+                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#641E32] ring-2 ring-white"
                   />
-                  <p className="text-xs font-bold text-[#0F172A]">
+                  <p className="text-xs font-bold text-[#0B1D48]">
                     Ph.D. in Computer Application
                   </p>
                   <p className="text-[11.5px] text-slate-600 leading-snug">
@@ -453,9 +454,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 <div className="relative">
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#6D28D9] ring-2 ring-white"
+                    className="absolute -left-[20px] top-1.5 w-3 h-3 rounded-full bg-[#0B1D48] ring-2 ring-white"
                   />
-                  <p className="text-xs font-bold text-[#0F172A]">
+                  <p className="text-xs font-bold text-[#0B1D48]">
                     MCA (Govt. College of Engineering)
                   </p>
                   <p className="text-[11.5px] text-slate-600 leading-snug">
@@ -469,7 +470,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('about')}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border border-[#B45309]/55 text-[#0F172A] text-xs font-semibold hover:bg-amber-50 transition-colors min-h-[38px]"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white border border-[#B8794B]/55 text-[#0B1D48] text-xs font-semibold hover:bg-[#FAF8F4] transition-colors min-h-[38px]"
               >
                 <span>Explore Journey</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -478,19 +479,18 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </article>
 
           {/* Card 3: Key Highlights */}
-          <article className="academic-card relative rounded-2xl bg-white border border-slate-200/90 shadow-[0_10px_28px_rgba(15,23,42,0.06)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
-            {/* Soft Sky-Indigo Diagonal Corner Accent */}
+          <article className="academic-card relative rounded-2xl bg-white border border-[#E6DFD3] shadow-[0_10px_28px_rgba(11,29,72,0.05)] p-6 overflow-hidden flex flex-col justify-between min-h-[255px]">
             <div
               aria-hidden="true"
-              className="absolute -bottom-8 -right-8 w-44 h-36 rounded-tl-[80px] bg-gradient-to-tl from-[#93C5FD]/55 via-[#DBEAFE]/45 to-transparent pointer-events-none"
+              className="absolute -bottom-8 -right-8 w-44 h-36 rounded-tl-[80px] bg-gradient-to-tl from-[#0B1D48]/10 via-[#E6DFD3]/35 to-transparent pointer-events-none"
             />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-[#F59E0B]">
-                  <Star className="w-4 h-4 fill-[#F59E0B]" aria-hidden="true" />
+                <span className="w-8 h-8 rounded-lg bg-[#FAF8F4] border border-[#C69A58]/40 flex items-center justify-center text-[#B8794B]">
+                  <Star className="w-4 h-4 fill-[#C69A58]" aria-hidden="true" />
                 </span>
-                <h2 className="font-bold text-xl text-[#0F172A]">Key Highlights</h2>
+                <h2 className="font-bold text-xl text-[#0B1D48]">Key Highlights</h2>
               </div>
 
               <ul className="mt-4 space-y-2">
@@ -516,7 +516,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('achievements')}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border border-[#6D28D9]/55 text-[#0F172A] text-xs font-semibold hover:bg-violet-50 transition-colors min-h-[38px]"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white border border-[#481525]/45 text-[#481525] text-xs font-semibold hover:bg-[#FAF8F4] transition-colors min-h-[38px]"
               >
                 <span>View Achievements</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -524,43 +524,39 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </div>
           </article>
 
-          {/* Card 4: Dark Midnight Spotlight — Together for a Knowledge Driven World... */}
+          {/* Card 4: Dark Spotlight — Together for a Knowledge Driven World... */}
           <button
             type="button"
             onClick={() => onNavigate('research')}
-            className="academic-card relative rounded-2xl bg-gradient-to-br from-[#070E26] via-[#0F1B44] to-[#1D1B54] text-white border border-indigo-900/60 shadow-[0_14px_34px_rgba(15,23,42,0.2)] p-6 overflow-hidden text-left flex items-center justify-between min-h-[255px] group"
+            className="academic-card relative rounded-2xl bg-gradient-to-br from-[#090D26] via-[#0B1D48] to-[#2B1230] text-white border border-[#C69A58]/35 shadow-[0_14px_34px_rgba(11,29,72,0.22)] p-6 overflow-hidden text-left flex items-center justify-between min-h-[255px] group"
           >
-            {/* Subtle Cosmic Radial Glow */}
             <div
               aria-hidden="true"
-              className="absolute right-4 top-6 w-36 h-36 rounded-full bg-[#38BDF8]/25 blur-2xl animate-glow-pulse pointer-events-none"
+              className="absolute right-4 top-6 w-36 h-36 rounded-full bg-[#38BDF8]/20 blur-2xl animate-glow-pulse pointer-events-none"
             />
             <div
               aria-hidden="true"
-              className="absolute right-8 bottom-4 w-32 h-20 rounded-full bg-[#F59E0B]/25 blur-xl pointer-events-none"
+              className="absolute right-8 bottom-4 w-32 h-20 rounded-full bg-[#C69A58]/25 blur-xl pointer-events-none"
             />
 
-            {/* Calligraphic Typography on Left */}
             <div className="relative z-20 pr-2">
               <p className="font-script font-bold text-[1.45rem] sm:text-[1.75rem] leading-[1.12] text-white">
                 <span className="block">Together</span>
                 <span className="block text-lg sm:text-xl text-slate-200 ml-2 sm:ml-3">for a</span>
-                <span className="block text-[#FBBF24] text-[1.6rem] sm:text-[1.9rem]">Knowledge</span>
+                <span className="block text-[#E9DFC1] text-[1.6rem] sm:text-[1.9rem]">Knowledge</span>
                 <span className="block text-white text-[1.35rem] sm:text-[1.6rem]">Driven World...</span>
               </p>
-              <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 group-hover:translate-x-1 transition-transform">
+              <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C69A58] group-hover:translate-x-1 transition-transform">
                 <span>Explore Research</span>
                 <ArrowRight className="w-3 h-3" aria-hidden="true" />
               </span>
             </div>
 
-            {/* Right Illuminated Neural Lightbulb + Open Book Visual */}
             <div
               aria-hidden="true"
               className="relative z-10 shrink-0 w-24 sm:w-32 lg:w-36 h-40 sm:h-44 flex flex-col items-center justify-end"
             >
-              {/* Glowing Neural Bulb */}
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-sky-300/60 shadow-[0_0_28px_rgba(56,189,248,0.55)] bg-[#091534] mb-1">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#C69A58]/65 shadow-[0_0_24px_rgba(198,154,88,0.45)] bg-[#091534] mb-1">
                 <img
                   src={assetUrl('/images/hero/research-ai-iot.webp')}
                   alt=""
@@ -569,18 +565,16 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   loading="eager"
                   className="w-full h-full object-cover scale-110 mix-blend-screen"
                 />
-                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-400/20 to-white/25" />
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-[#C69A58]/20 to-white/25" />
               </div>
 
-              {/* Bulb Base & Open Illuminated Book SVG */}
               <svg viewBox="0 0 140 66" className="w-28 sm:w-36 h-14 sm:h-16 -mt-3">
                 <rect x="60" y="2" width="20" height="8" rx="2" fill="#94A3B8" />
                 <rect x="62" y="10" width="16" height="5" rx="2" fill="#64748B" />
-                {/* Open Pages */}
                 <path
                   d="M12 44 Q42 22 70 40 Q98 22 128 44 L120 58 Q94 42 70 56 Q46 42 20 58 Z"
-                  fill="#F8FAFC"
-                  stroke="#F59E0B"
+                  fill="#FAF8F4"
+                  stroke="#C69A58"
                   strokeWidth="1.5"
                 />
                 <path
@@ -605,10 +599,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
       {/* Complete 18-Metric Academic Reach & Institutional Recognition Strip */}
       <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-7">
-        <div className="rounded-2xl bg-white/95 border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.05)] p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+        <div className="rounded-2xl bg-white border border-[#E6DFD3] shadow-[0_8px_24px_rgba(11,29,72,0.05)] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6DFD3] pb-3.5">
             <div className="flex items-center gap-3.5">
-              <div className="hidden sm:block rounded-xl bg-white border border-slate-200 p-1.5 shadow-xs shrink-0">
+              <div className="hidden sm:block rounded-xl bg-white border border-[#C69A58]/40 p-1.5 shadow-xs shrink-0">
                 <img
                   src={assetUrl(PROFILE.brandLogoUrl)}
                   alt="SK — Academic Emblem Logo"
@@ -620,10 +614,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 />
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6D28D9]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B8794B]">
                   Verified Academic, IP &amp; Mentorship Metrics
                 </p>
-                <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#0F172A]">
+                <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#0B1D48]">
                   Impact Across Research, Patents, Industry &amp; Student Success
                 </h2>
               </div>
@@ -631,7 +625,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             <button
               type="button"
               onClick={() => onNavigate('nobel-laureates')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#481525] text-[#F8F5F0] text-xs font-semibold hover:bg-[#641E32] transition-colors self-start sm:self-auto shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#481525] text-[#FAF8F4] text-xs font-semibold hover:bg-[#641E32] transition-colors self-start sm:self-auto shrink-0 min-h-[38px]"
             >
               <Atom className="w-3.5 h-3.5 text-[#C69A58]" aria-hidden="true" />
               <span>Interaction with Nobel Laureates</span>
@@ -643,16 +637,16 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             {FRONT_PAGE_REACH_STATS.map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5 hover:border-[#6D28D9]/40 transition-colors"
+                className="rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/75 px-3 py-2.5 hover:border-[#B8794B]/60 transition-colors"
               >
-                <dd className="font-extrabold text-base sm:text-lg text-[#0F172A] tabular-nums leading-tight">
+                <dd className="font-extrabold text-base sm:text-lg text-[#0B1D48] tabular-nums leading-tight">
                   {stat.value}
                 </dd>
                 <dt className="mt-0.5 text-[11px] font-medium text-slate-600 leading-snug">
                   {stat.label}
                 </dt>
                 {stat.sublabel && (
-                  <p className="mt-0.5 text-[10px] font-semibold text-[#6D28D9]">
+                  <p className="mt-0.5 text-[10px] font-semibold text-[#641E32]">
                     {stat.sublabel}
                   </p>
                 )}
@@ -661,8 +655,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </dl>
 
           {/* Institutional Emblems & Educator Credentials Bar */}
-          <div className="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+          <div className="pt-3 border-t border-[#E6DFD3] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="flex items-center gap-3 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/75 px-3 py-2.5">
               <img
                 src={assetUrl('/images/profile-gallery/innovation-ambassador-seal.webp')}
                 alt="Innovation Ambassador MoE Innovation Cell MIC logo"
@@ -670,10 +664,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 height={44}
                 loading="lazy"
                 decoding="async"
-                className="w-11 h-11 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
+                className="w-11 h-11 rounded-lg object-contain bg-white border border-[#E6DFD3] p-0.5 shrink-0"
               />
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                <p className="text-xs font-bold text-[#0B1D48] leading-tight">
                   Innovation Ambassador
                 </p>
                 <p className="text-[11px] text-slate-600 leading-snug">
@@ -682,7 +676,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/75 px-3 py-2.5">
               <img
                 src={assetUrl('/images/profile-gallery/award-iitb-frame.webp')}
                 alt="IIT Bombay Knowledge Tree Spoken Tutorial Award"
@@ -690,10 +684,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 height={44}
                 loading="lazy"
                 decoding="async"
-                className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                className="w-11 h-11 rounded-lg object-cover border border-[#E6DFD3] shrink-0"
               />
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                <p className="text-xs font-bold text-[#0B1D48] leading-tight">
                   IIT Bombay Awardee
                 </p>
                 <p className="text-[11px] text-slate-600 leading-snug">
@@ -702,16 +696,16 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/75 px-3 py-2.5">
               <div
                 aria-hidden="true"
                 className="w-11 h-11 rounded-lg bg-[#481525] text-[#C69A58] border border-[#C69A58]/50 flex flex-col items-center justify-center shrink-0 font-bold leading-none"
               >
                 <span className="text-[11px] tracking-wider">ISTE</span>
-                <span className="text-[8px] text-[#F8F5F0]/85 mt-0.5">LIFE</span>
+                <span className="text-[8px] text-[#FAF8F4]/85 mt-0.5">LIFE</span>
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                <p className="text-xs font-bold text-[#0B1D48] leading-tight">
                   ISTE Life Membership
                 </p>
                 <p className="text-[11px] text-slate-600 leading-snug">
@@ -720,15 +714,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4]/75 px-3 py-2.5">
               <div
                 aria-hidden="true"
-                className="w-11 h-11 rounded-lg bg-violet-50 border border-violet-200 text-[#6D28D9] flex items-center justify-center shrink-0"
+                className="w-11 h-11 rounded-lg bg-[#0B1D48] border border-[#C69A58]/40 text-[#C69A58] flex items-center justify-center shrink-0"
               >
                 <Award className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] leading-tight">
+                <p className="text-xs font-bold text-[#0B1D48] leading-tight">
                   Global Digital Educator
                 </p>
                 <p className="text-[11px] text-slate-600 leading-snug">
@@ -740,82 +734,85 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Bottom Contributions & Connect Ribbon matching Reference */}
-      <div className="relative z-10 bg-white border-t border-slate-200/80">
+      {/* Bottom Contributions, Quick Search & Connect Ribbon */}
+      <div className="relative z-10 bg-white border-t border-[#E6DFD3]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
-          {/* Left Purple Pill + Contribution Shortcut Links */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5 w-full lg:w-auto">
             <button
               type="button"
-              onClick={() => onNavigate('publications')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#4F46E5] text-white text-xs sm:text-[13px] font-semibold shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
+              onClick={onOpenQuickSearch}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B1D48] text-[#FAF8F4] text-xs sm:text-[13px] font-semibold border border-[#C69A58]/45 shadow-xs hover:bg-[#481525] transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
             >
-              <span>My Contributions</span>
+              <Search className="w-3.5 h-3.5 text-[#C69A58]" aria-hidden="true" />
+              <span>Quick Finder</span>
+              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/10 text-[#E9DFC1]">
+                Ctrl+K
+              </kbd>
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-xs sm:text-[13px] font-medium text-[#0F172A]">
+            <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-xs sm:text-[13px] font-medium text-[#0B1D48]">
+              <button
+                type="button"
+                onClick={() => onNavigate('publications')}
+                className="inline-flex items-center gap-1.5 font-semibold hover:text-[#641E32] transition-colors py-1"
+              >
+                <FileText className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
+                <span>76 Publications</span>
+              </button>
+
+              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
+
               <button
                 type="button"
                 onClick={() => onNavigate('nobel-laureates')}
-                className="inline-flex items-center gap-1.5 text-[#481525] font-semibold hover:text-[#6D28D9] transition-colors py-1"
+                className="inline-flex items-center gap-1.5 text-[#481525] font-semibold hover:text-[#B8794B] transition-colors py-1"
               >
                 <Atom className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
                 <span>Nobel Laureates</span>
               </button>
 
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300">|</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
 
               <button
                 type="button"
                 onClick={() => onNavigate('teaching')}
-                className="inline-flex items-center gap-1.5 hover:text-[#6D28D9] transition-colors py-1"
+                className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
               >
-                <GraduationCap className="w-4 h-4 text-[#0F172A]" aria-hidden="true" />
+                <GraduationCap className="w-4 h-4 text-[#0B1D48]" aria-hidden="true" />
                 <span>Teaching Excellence</span>
               </button>
 
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300">|</span>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('research')}
-                className="inline-flex items-center gap-1.5 hover:text-[#6D28D9] transition-colors py-1"
-              >
-                <Microscope className="w-4 h-4 text-[#0F172A]" aria-hidden="true" />
-                <span>Research Impact</span>
-              </button>
-
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300">|</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
 
               <button
                 type="button"
                 onClick={() => onNavigate('innovation')}
-                className="inline-flex items-center gap-1.5 hover:text-[#6D28D9] transition-colors py-1"
+                className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
               >
-                <Lightbulb className="w-4 h-4 text-[#F59E0B]" aria-hidden="true" />
-                <span>Innovation</span>
+                <Lightbulb className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
+                <span>23 Patents</span>
               </button>
 
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300">|</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
 
               <button
                 type="button"
-                onClick={() => onNavigate('teaching')}
-                className="inline-flex items-center gap-1.5 hover:text-[#6D28D9] transition-colors py-1"
+                onClick={() => onNavigate('research')}
+                className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
               >
-                <Users className="w-4 h-4 text-[#0F172A]" aria-hidden="true" />
-                <span>Social Contribution</span>
+                <Microscope className="w-4 h-4 text-[#0B1D48]" aria-hidden="true" />
+                <span>Research Impact</span>
               </button>
             </div>
           </div>
 
-          {/* Right Connect Bar with Dark Navy & Amber Wave Accent */}
+          {/* Right Connect Bar in Deep Navy & Imperial Gold */}
           <div className="relative flex items-center justify-center max-w-full shrink-0">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[#090D26] text-white border border-amber-400/50 shadow-sm max-w-full">
-              <span className="text-[11.5px] sm:text-xs font-semibold text-slate-200 whitespace-nowrap">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-xl bg-[#090D26] text-white border border-[#C69A58]/50 shadow-xs max-w-full">
+              <span className="text-[11.5px] sm:text-xs font-semibold text-[#E9DFC1] whitespace-nowrap">
                 Connect with me
               </span>
-              <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-slate-600" />
+              <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-white/20" />
               <div className="flex items-center gap-2">
                 <a
                   href={LINKEDIN_URL}
@@ -861,7 +858,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   href={`tel:${PROFILE.phoneHref}`}
                   aria-label="Call Dr. Sunil Khilari"
                   title={PROFILE.phoneDisplay}
-                  className="w-7 h-7 rounded-full bg-white text-[#0F172A] flex items-center justify-center hover:scale-105 transition-transform"
+                  className="w-7 h-7 rounded-full bg-white text-[#0B1D48] flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
@@ -869,7 +866,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   href={`mailto:${PROFILE.email}`}
                   aria-label="Email Dr. Sunil Khilari"
                   title={PROFILE.email}
-                  className="w-7 h-7 rounded-md bg-[#334155] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                  className="w-7 h-7 rounded-md bg-[#481525] text-white flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
@@ -878,7 +875,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   onClick={() => onNavigate('contact')}
                   aria-label="Open Contact & Collaboration Form"
                   title="Open Contact & Academic Profiles"
-                  className="w-7 h-7 rounded-md bg-[#6D28D9] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                  className="w-7 h-7 rounded-md bg-[#B8794B] text-white flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>

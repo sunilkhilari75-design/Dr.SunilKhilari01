@@ -24,6 +24,10 @@ const loadContactSection = () =>
   }));
 const loadFooter = () =>
   import('./components/Footer').then((m) => ({ default: m.Footer }));
+const loadQuickSearchModal = () =>
+  import('./components/QuickSearchModal').then((m) => ({
+    default: m.QuickSearchModal,
+  }));
 
 const AboutSection = lazy(loadAboutSection);
 const ResearchAndPublicationsSection = lazy(loadResearchSection);
@@ -31,6 +35,7 @@ const TeachingAndAchievementsSection = lazy(loadTeachingSection);
 const GallerySection = lazy(loadGallerySection);
 const ContactSection = lazy(loadContactSection);
 const Footer = lazy(loadFooter);
+const QuickSearchModal = lazy(loadQuickSearchModal);
 
 const OBSERVED_SECTIONS: NavSectionId[] = [
   'home',
@@ -60,6 +65,8 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [activeTab, setActiveTab] = useState<PortfolioTab>('publications');
   const [selectedTopic, setSelectedTopic] = useState<ResearchTopic>('All');
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [externalSearchQuery, setExternalSearchQuery] = useState<string>('');
   const pendingScrollTargetRef = useRef<string | null>(null);
 
   const scrollToElementId = useCallback((elementId: string, behavior: ScrollBehavior = 'smooth') => {
@@ -114,6 +121,31 @@ export default function App() {
     },
     [scrollToElementId],
   );
+
+  const handleJumpFromQuickSearch = useCallback(
+    (tab: PortfolioTab, query?: string) => {
+      setActiveTab(tab);
+      setSelectedTopic('All');
+      setExternalSearchQuery(query ?? '');
+      setActiveSection(tab === 'patents' || tab === 'ip' ? 'innovation' : 'publications');
+      if (!scrollToElementId('output-directory', 'smooth')) {
+        pendingScrollTargetRef.current = 'output-directory';
+        window.setTimeout(() => scrollToElementId('output-directory', 'smooth'), 120);
+      }
+    },
+    [scrollToElementId],
+  );
+
+  useEffect(() => {
+    const handleGlobalKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setQuickSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, []);
 
   // Idle background prefetch so above-the-fold paints immediately while lower sections warm cleanly
   useEffect(() => {
@@ -205,10 +237,10 @@ export default function App() {
   }, [scrollToElementId]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1E293B] overflow-x-clip">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#5B21B6] focus:text-white focus:text-sm focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0B1D48] focus:text-[#FAF8F4] focus:text-sm focus:font-semibold"
       >
         Skip to main content
       </a>
@@ -216,7 +248,10 @@ export default function App() {
       <Navbar activeSection={activeSection} onNavigate={navigateToSection} />
 
       <main id="main-content" className="flex-1">
-        <HeroSection onNavigate={navigateToSection} />
+        <HeroSection
+          onNavigate={navigateToSection}
+          onOpenQuickSearch={() => setQuickSearchOpen(true)}
+        />
 
         <div className="section-deferred">
           <Suspense fallback={<SectionFallback label="profile & career timeline" />}>
@@ -232,6 +267,7 @@ export default function App() {
               selectedTopic={selectedTopic}
               onTopicChange={setSelectedTopic}
               onSelectResearchTopic={handleSelectResearchTopic}
+              externalSearchQuery={externalSearchQuery}
             />
           </Suspense>
         </div>
@@ -258,6 +294,17 @@ export default function App() {
       <Suspense fallback={null}>
         <Footer onNavigate={navigateToSection} />
       </Suspense>
+
+      {quickSearchOpen && (
+        <Suspense fallback={null}>
+          <QuickSearchModal
+            isOpen={quickSearchOpen}
+            onClose={() => setQuickSearchOpen(false)}
+            onJumpToDirectory={handleJumpFromQuickSearch}
+            onNavigateSection={navigateToSection}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

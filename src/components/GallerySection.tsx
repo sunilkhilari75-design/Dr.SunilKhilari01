@@ -131,7 +131,7 @@ export function GallerySection() {
           <div className="lg:col-span-6 min-h-[280px] lg:min-h-[440px] bg-[#090D26]">
             <SafeImage
               src="/images/portraits/portrait-keynote.webp"
-              alt="Dr. Sunil Khilari speaking on innovation and digital education"
+              alt="Dr. Sunil Khilari delivering a keynote presentation"
               width={600}
               height={600}
               className="w-full h-full object-cover object-top"

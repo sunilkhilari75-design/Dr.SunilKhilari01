@@ -79,23 +79,23 @@ export function AboutSection() {
                       subtitle: PROFILE.credentialsLine,
                     })
                   }
-                  aria-label="View full portrait of Dr. Sunil Khilari"
+                  aria-label="View full office studio portrait of Dr. Sunil Khilari"
                   className="group relative block w-full aspect-square overflow-hidden bg-[#260A13] cursor-pointer"
                 >
                   <SafeImage
                     src="/images/portraits/portrait-office.webp"
-                    alt="Dr. Sunil Khilari in his academic office"
+                    alt="Dr. Sunil Khilari seated in office studio portrait"
                     width={600}
                     height={600}
                     className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                    fallbackTitle="Dr. Sunil Khilari — Office Portrait"
+                    fallbackTitle="Dr. Sunil Khilari — Academic Profile"
                   />
                   <span
                     aria-hidden="true"
                     className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#481525]/90 text-[#F8F5F0] text-[11px] font-semibold border border-[#C69A58]/40"
                   >
                     <Expand className="w-3 h-3 text-[#C69A58]" />
-                    <span>View Portrait</span>
+                    <span>View Photo</span>
                   </span>
                 </button>
 

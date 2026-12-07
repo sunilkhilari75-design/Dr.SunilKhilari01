@@ -7,6 +7,7 @@ import { assetUrl } from '../utils/assetUrl';
 interface NavLinkItem {
   id: NavSectionId;
   label: string;
+  compactLabel?: string;
 }
 
 const NAV_LINKS: NavLinkItem[] = [
@@ -15,8 +16,10 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'research', label: 'Research' },
   { id: 'publications', label: 'Publications' },
   { id: 'achievements', label: 'Achievements' },
-  { id: 'nobel-laureates', label: 'Nobel Laureates' },
+  { id: 'nobel-laureates', label: 'Nobel Laureates', compactLabel: 'Nobel' },
   { id: 'teaching', label: 'Teaching' },
+  { id: 'testimonials', label: 'Testimonials' },
+  { id: 'student-community', label: 'Community' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -115,7 +118,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         {/* Zone 2: Clean Single-Line Editorial Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-2 xl:gap-4"
+          className="hidden lg:flex items-center gap-1.5 xl:gap-3"
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeSection === item.id;
@@ -125,7 +128,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 href={`#${item.id}`}
                 onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex items-center gap-1 py-2 text-[12px] xl:text-[13px] font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors duration-200 ${
+                className={`relative inline-flex items-center gap-1 py-2 text-[11px] xl:text-[12.5px] font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors duration-200 ${
                   isActive
                     ? 'border-[#B8794B] text-[#0B1D48]'
                     : 'border-transparent text-slate-700 hover:text-[#481525] hover:border-[#B8794B]/45'
@@ -134,7 +137,14 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 {item.id === 'home' && (
                   <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span>{item.label}</span>
+                {item.compactLabel ? (
+                  <>
+                    <span className="xl:hidden">{item.compactLabel}</span>
+                    <span className="hidden xl:inline">{item.label}</span>
+                  </>
+                ) : (
+                  <span>{item.label}</span>
+                )}
               </a>
             );
           })}

@@ -9,10 +9,12 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  HeartHandshake,
   Image as ImageIcon,
   Lightbulb,
   Linkedin,
   Mail,
+  MessageSquareQuote,
   Microscope,
   Phone,
   Search,
@@ -63,7 +65,7 @@ const HERO_STATS: HeroStatConfig[] = [
     target: 52,
     suffix: ' Lakhs',
     label: 'Research Project Grants',
-    tooltip: '₹52 Lakhs core grants (₹68.54 Lakh itemized across 11 projects)',
+    tooltip: '₹52 Lakhs core grants (₹71.14 Lakh itemized across 12 projects incl. SERB)',
   },
 ];
 
@@ -73,9 +75,18 @@ const LINKEDIN_URL =
 const SCHOLAR_URL =
   ACADEMIC_PROFILES.find((p) => p.id === 'google-scholar')?.url ??
   'https://scholar.google.com/citations?user=gpHmKfMAAAAJ&hl=en&oi=ao';
+const SCOPUS_URL =
+  ACADEMIC_PROFILES.find((p) => p.id === 'scopus')?.url ??
+  'https://www.scopus.com/authid/detail.uri?authorId=58486516400';
 const ORCID_URL =
   ACADEMIC_PROFILES.find((p) => p.id === 'orcid')?.url ??
   'https://orcid.org/0000-0001-9197-0608';
+const WOS_URL =
+  ACADEMIC_PROFILES.find((p) => p.id === 'wos')?.url ??
+  'https://www.webofscience.com/wos/author/record/KGM-4175-2024';
+const VIDWAN_URL =
+  ACADEMIC_PROFILES.find((p) => p.id === 'vidwan')?.url ??
+  'https://vidwan.inflibnet.ac.in/profile/658883';
 
 function AnimatedKpiItem({ stat }: { stat: HeroStatConfig }) {
   const { ref, count } = useCountUpOnVisible(stat.target, 1000);
@@ -187,20 +198,43 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
           />
         </div>
 
-        {/* Subtle Bottom-Edge Vignette for Motto Contrast */}
-        <div
+        {/* Curved Bottom-Right Royal Navy Wave Behind Motto (Desktop) */}
+        <svg
           aria-hidden="true"
-          className="hidden md:block absolute inset-x-0 bottom-0 h-36 lg:h-40 bg-gradient-to-t from-black/50 via-black/18 to-transparent pointer-events-none"
-        />
+          viewBox="0 0 1440 220"
+          preserveAspectRatio="none"
+          className="hidden md:block absolute inset-x-0 bottom-0 w-full h-36 lg:h-44 pointer-events-none select-none z-[5]"
+        >
+          <defs>
+            <linearGradient id="hero-bottom-navy-wave" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#0B1D48" stopOpacity="0" />
+              <stop offset="55%" stopColor="#0B1D48" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#090D26" stopOpacity="0.96" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M420 220 C760 212, 1120 148, 1440 48 L1440 220 Z"
+            fill="url(#hero-bottom-navy-wave)"
+          />
+          <path
+            d="M680 220 C980 205, 1240 145, 1440 62"
+            stroke="#C69A58"
+            strokeOpacity="0.55"
+            strokeWidth="2.5"
+            fill="none"
+          />
+        </svg>
 
         {/* Foreground Content Container */}
         <div className="relative z-10 max-w-[1380px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 lg:pt-8 pb-0 flex flex-col md:grid md:grid-cols-12 md:gap-4 items-stretch">
           {/* Left Typographic Stack */}
-          <div className="md:col-span-6 w-full pb-5 md:pb-16 lg:pb-24 self-center animate-fade-up">
+          <div className="md:col-span-6 w-full pb-6 md:pb-16 lg:pb-24 self-center animate-fade-up">
             {/* Unboxed Editorial Credentials Lead */}
             <p className="mb-2.5 text-xs sm:text-[13px] font-semibold text-[#641E32] tracking-wide">
               Associate Professor <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span> PhD Research Guide (SPPU){' '}
-              <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span> 30 Years Experience
+              <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span> 30 Years Experience{' '}
+              <span aria-hidden="true" className="mx-1.5 text-[#B8794B]">·</span>{' '}
+              <span className="text-slate-600 font-medium">{PROFILE.lastUpdated}</span>
             </p>
 
             {/* Primary Display Headline */}
@@ -235,46 +269,37 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
               </p>
             </div>
 
-            {/* Research & Education Vision */}
+            {/* Concise One-Line Value Statement */}
             <p className="mt-2.5 sm:mt-3 max-w-[50ch] text-[13.5px] sm:text-[15px] lg:text-[16px] font-medium text-slate-700 leading-relaxed">
               Connecting Computer Science, Emerging Technologies and Real-World
               Applications for a Smarter, Sustainable Future.
             </p>
 
-            {/* Clear Primary CTA + Clean Secondary Controls */}
+            {/* Primary CTAs */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('research')}
+                onClick={() => onNavigate('publications')}
                 className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#0B1D48] text-[#FAF8F4] text-xs sm:text-sm font-semibold border border-[#C69A58]/50 shadow-[0_8px_22px_rgba(11,29,72,0.28)] hover:bg-[#481525] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
               >
-                <UserCheck className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
-                <span>Explore Research</span>
+                <FileText className="w-4 h-4 text-[#C69A58] shrink-0" aria-hidden="true" />
+                <span>Research &amp; Publications</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('about')}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white border border-[#B8794B]/45 text-[#0B1D48] text-xs sm:text-sm font-semibold shadow-xs hover:border-[#0B1D48] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                onClick={() => onNavigate('contact')}
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-white border border-[#B8794B]/55 text-[#0B1D48] text-xs sm:text-sm font-semibold shadow-xs hover:border-[#0B1D48] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
               >
-                <FileCheck2 className="w-4 h-4 text-[#641E32] shrink-0" aria-hidden="true" />
-                <span>View Profile</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('nobel-laureates')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FAF8F4]/95 border border-[#481525]/30 text-[#481525] text-xs sm:text-sm font-semibold hover:bg-[#481525] hover:text-[#FAF8F4] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-              >
-                <Atom className="w-4 h-4 text-[#B8794B] shrink-0" aria-hidden="true" />
-                <span>Nobel Laureates</span>
+                <Mail className="w-4 h-4 text-[#641E32] shrink-0" aria-hidden="true" />
+                <span>Contact</span>
               </button>
             </div>
           </div>
 
-          {/* Right Portrait + Motto Showcase */}
-          <div className="md:col-span-6 w-full self-end relative rounded-2xl md:rounded-none overflow-hidden md:overflow-visible bg-[#090D26] md:bg-transparent mb-2 md:mb-0">
+          {/* Right Bottom-Anchored Cutout Portrait + Motto Showcase */}
+          <div className="md:col-span-6 w-full self-end relative rounded-2xl md:rounded-none overflow-hidden md:overflow-visible bg-[#090D26] md:bg-transparent mb-0">
             <div aria-hidden="true" className="md:hidden absolute inset-0 pointer-events-none">
               <img
                 src={assetUrl('/images/hero/campus-sky-clean.webp')}
@@ -284,25 +309,26 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
                 loading="eager"
                 className="w-full h-full object-cover object-center opacity-80"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090D26]/90 via-[#090D26]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#090D26]/95 via-[#090D26]/35 to-transparent" />
             </div>
 
-            <div className="relative z-10 flex flex-row items-end justify-between sm:justify-center md:justify-end pt-4 px-3 sm:px-6 md:p-0">
-              <div className="relative z-10 shrink-0 w-[195px] sm:w-[245px] md:w-[235px] lg:w-[340px] xl:w-[395px] md:-mb-2 lg:mb-2 leading-none">
+            <div className="relative z-10 flex flex-row items-end justify-center md:justify-end gap-3 sm:gap-5 pt-4 px-4 sm:px-6 md:p-0">
+              {/* Portrait Cutout Anchored Flush to KPI Bar */}
+              <div className="relative z-10 shrink-0 self-end">
                 <img
                   src={assetUrl('/images/portraits/portrait-hero-cutout.webp')}
-                  alt="Dr. Sunil Khilari — Educator, Researcher, and Technology Innovator"
+                  alt="Dr. Sunil Khilari — Associate Professor, Educator, and Technology Innovator"
                   width={600}
                   height={600}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="block w-full h-auto object-contain object-bottom drop-shadow-[0_12px_26px_rgba(11,29,72,0.38)] select-none"
+                  className="relative z-10 block w-[220px] sm:w-[265px] md:w-[320px] lg:w-[410px] xl:w-[445px] h-auto object-contain object-bottom md:translate-y-3 drop-shadow-[0_14px_30px_rgba(9,13,38,0.38)] select-none"
                 />
               </div>
 
-              <div className="relative z-20 text-left pb-4 sm:pb-6 md:pb-12 lg:pb-16 -ml-4 sm:-ml-2 lg:-ml-4 pr-1 sm:pr-0 shrink-0">
-                <p className="font-script font-bold text-[1.45rem] sm:text-3xl md:text-[1.45rem] lg:text-[2.15rem] leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+              <div className="relative z-20 text-left shrink-0 pb-5 md:pb-12 lg:pb-16">
+                <p className="font-script font-bold text-[1.35rem] sm:text-3xl md:text-[1.45rem] lg:text-[2.15rem] leading-[1.06] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                   <span className="block">Learn</span>
                   <span className="block ml-1.5 sm:ml-2">Innovate</span>
                   <span className="block ml-3 sm:ml-4 text-[#FAF8F4]">Transform...</span>
@@ -334,7 +360,7 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
       </div>
 
       {/* Floating Frosted White KPI Bar */}
-      <div className="relative z-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-3 md:-mt-6 lg:-mt-10">
+      <div className="relative z-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 mt-3 md:-mt-8 lg:-mt-10">
         <div className="rounded-2xl bg-white/96 backdrop-blur-md border border-[#C69A58]/40 shadow-[0_14px_42px_rgba(11,29,72,0.1)] px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-0 md:divide-x md:divide-[#E6DFD3]">
             {HERO_STATS.map((stat) => (
@@ -775,17 +801,6 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
 
               <button
                 type="button"
-                onClick={() => onNavigate('teaching')}
-                className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
-              >
-                <GraduationCap className="w-4 h-4 text-[#0B1D48]" aria-hidden="true" />
-                <span>Teaching Excellence</span>
-              </button>
-
-              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
-
-              <button
-                type="button"
                 onClick={() => onNavigate('innovation')}
                 className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
               >
@@ -797,23 +812,34 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
 
               <button
                 type="button"
-                onClick={() => onNavigate('research')}
+                onClick={() => onNavigate('testimonials')}
                 className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
               >
-                <Microscope className="w-4 h-4 text-[#0B1D48]" aria-hidden="true" />
-                <span>Research Impact</span>
+                <MessageSquareQuote className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
+                <span>Student Testimonials</span>
+              </button>
+
+              <span aria-hidden="true" className="hidden sm:inline text-[#D8CFC2]">|</span>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('student-community')}
+                className="inline-flex items-center gap-1.5 hover:text-[#641E32] transition-colors py-1"
+              >
+                <HeartHandshake className="w-4 h-4 text-[#B8794B]" aria-hidden="true" />
+                <span>Student Community</span>
               </button>
             </div>
           </div>
 
-          {/* Right Connect Bar in Deep Navy & Imperial Gold */}
+          {/* Right Connect Bar */}
           <div className="relative flex items-center justify-center max-w-full shrink-0">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-xl bg-[#090D26] text-white border border-[#C69A58]/50 shadow-xs max-w-full">
-              <span className="text-[11.5px] sm:text-xs font-semibold text-[#E9DFC1] whitespace-nowrap">
-                Connect with me
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 rounded-xl bg-[#090D26] text-white border border-[#C69A58]/50 shadow-xs max-w-full">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#E9DFC1] whitespace-nowrap">
+                Connect
               </span>
               <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-white/20" />
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <a
                   href={LINKEDIN_URL}
                   target="_blank"
@@ -835,24 +861,44 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
                   <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
                 <a
+                  href={SCOPUS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Scopus Author ID 58486516400"
+                  title="Scopus ID: 58486516400"
+                  className="px-2 h-7 rounded-md bg-[#B8794B] text-white text-[10px] font-bold flex items-center justify-center hover:scale-105 transition-transform"
+                >
+                  Scopus
+                </a>
+                <a
                   href={ORCID_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="ORCID Registry 0000-0001-9197-0608"
+                  aria-label="ORCID Profile 0000-0001-9197-0608"
                   title="ORCID: 0000-0001-9197-0608"
-                  className="w-7 h-7 rounded-md bg-[#4D7C0F] text-white text-[10px] font-extrabold flex items-center justify-center hover:scale-105 transition-transform"
+                  className="px-2 h-7 rounded-md bg-[#4D7C0F] text-white text-[10px] font-bold flex items-center justify-center hover:scale-105 transition-transform"
                 >
-                  iD
+                  ORCID
                 </a>
                 <a
-                  href={PROFILE.domainHref}
+                  href={WOS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Academic Website"
-                  title="Academic Website"
-                  className="w-7 h-7 rounded-md bg-[#1E293B] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                  aria-label="Web of Science ResearcherID KGM-4175-2024"
+                  title="Web of Science ID: KGM-4175-2024"
+                  className="px-2 h-7 rounded-md bg-[#481525] text-[#FAF8F4] text-[10px] font-bold flex items-center justify-center hover:scale-105 transition-transform"
                 >
-                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                  WoS
+                </a>
+                <a
+                  href={VIDWAN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="INFLIBNET Vidwan ID 658883"
+                  title="INFLIBNET Vidwan ID: 658883"
+                  className="px-2 h-7 rounded-md bg-[#1E3A8A] text-white text-[10px] font-bold flex items-center justify-center hover:scale-105 transition-transform"
+                >
+                  Vidwan
                 </a>
                 <a
                   href={`tel:${PROFILE.phoneHref}`}
@@ -866,7 +912,7 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
                   href={`mailto:${PROFILE.email}`}
                   aria-label="Email Dr. Sunil Khilari"
                   title={PROFILE.email}
-                  className="w-7 h-7 rounded-md bg-[#481525] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                  className="w-7 h-7 rounded-md bg-[#1E293B] text-white flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
@@ -875,7 +921,7 @@ export function HeroSection({ onNavigate, onOpenQuickSearch }: HeroSectionProps)
                   onClick={() => onNavigate('contact')}
                   aria-label="Open Contact & Collaboration Form"
                   title="Open Contact & Academic Profiles"
-                  className="w-7 h-7 rounded-md bg-[#B8794B] text-white flex items-center justify-center hover:scale-105 transition-transform"
+                  className="w-7 h-7 rounded-md bg-[#C69A58] text-[#090D26] flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>

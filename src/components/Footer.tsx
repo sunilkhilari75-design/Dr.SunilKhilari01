@@ -84,13 +84,16 @@ export function Footer({ onNavigate }: FooterProps) {
             <a href="#innovation" onClick={(e) => handleLinkClick(e, 'innovation')} className="hover:text-[#C69A58] transition-colors">Innovation</a>
             <a href="#publications" onClick={(e) => handleLinkClick(e, 'publications')} className="hover:text-[#C69A58] transition-colors">Publications</a>
             <a href="#teaching" onClick={(e) => handleLinkClick(e, 'teaching')} className="hover:text-[#C69A58] transition-colors">Teaching</a>
+            <a href="#testimonials" onClick={(e) => handleLinkClick(e, 'testimonials')} className="hover:text-[#C69A58] transition-colors">Student Testimonials</a>
+            <a href="#student-community" onClick={(e) => handleLinkClick(e, 'student-community')} className="hover:text-[#C69A58] transition-colors">Student Community</a>
             <a href="#achievements" onClick={(e) => handleLinkClick(e, 'achievements')} className="hover:text-[#C69A58] transition-colors">Achievements</a>
             <a href="#nobel-laureates" onClick={(e) => handleLinkClick(e, 'nobel-laureates')} className="hover:text-[#C69A58] transition-colors">Nobel Laureates</a>
             <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-[#C69A58] transition-colors">Gallery</a>
             <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="hover:text-[#C69A58] transition-colors">Contact</a>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-[#C69A58] font-medium">{PROFILE.lastUpdated}</span>
             <span>© {new Date().getFullYear()} Dr. Sunil Khilari. All rights reserved.</span>
             <button
               type="button"

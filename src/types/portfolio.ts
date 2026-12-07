@@ -7,6 +7,8 @@ export type NavSectionId =
   | 'achievements'
   | 'nobel-laureates'
   | 'teaching'
+  | 'testimonials'
+  | 'student-community'
   | 'gallery'
   | 'contact';
 
@@ -125,6 +127,45 @@ export interface ConsultancyProject {
   grant: string;
   title: string;
   details: string;
+  technologies?: string[];
+  outcome?: string;
+  photoSrc?: string;
+  referenceCode?: string;
+}
+
+export type TestimonialCategory =
+  | 'MCA & PhD Students'
+  | 'Faculty & Co-Authors'
+  | 'Research & Alumni';
+
+export interface StudentTestimonialItem {
+  id: string;
+  author: string;
+  role: string;
+  channel: 'WhatsApp' | 'LinkedIn' | 'Email';
+  category: TestimonialCategory;
+  dateLabel?: string;
+  contextLabel: string;
+  quote: string;
+  translationNote?: string;
+  screenshotSrc: string;
+  featured?: boolean;
+}
+
+export type CommunityTheme =
+  | 'Classroom & Lab Mentorship'
+  | 'School & Rural Outreach'
+  | 'Seminars, FDPs & IIT Bombay'
+  | 'Field Tours & Celebrations';
+
+export interface CommunityMomentItem {
+  id: string;
+  src: string;
+  title: string;
+  caption: string;
+  theme: CommunityTheme;
+  year?: string;
+  location: string;
 }
 
 export interface ExperienceItem {

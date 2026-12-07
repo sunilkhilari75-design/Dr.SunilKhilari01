@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import type { PortfolioTab } from './components/ResearchAndPublicationsSection';
+import type { ImpactTabId } from './components/StudentImpactSection';
 import type { NavSectionId, ResearchTopic } from './types/portfolio';
 
 const loadAboutSection = () =>
@@ -13,6 +14,10 @@ const loadResearchSection = () =>
 const loadTeachingSection = () =>
   import('./components/TeachingAndAchievementsSection').then((m) => ({
     default: m.TeachingAndAchievementsSection,
+  }));
+const loadStudentImpactSection = () =>
+  import('./components/StudentImpactSection').then((m) => ({
+    default: m.StudentImpactSection,
   }));
 const loadGallerySection = () =>
   import('./components/GallerySection').then((m) => ({
@@ -32,12 +37,13 @@ const loadQuickSearchModal = () =>
 const AboutSection = lazy(loadAboutSection);
 const ResearchAndPublicationsSection = lazy(loadResearchSection);
 const TeachingAndAchievementsSection = lazy(loadTeachingSection);
+const StudentImpactSection = lazy(loadStudentImpactSection);
 const GallerySection = lazy(loadGallerySection);
 const ContactSection = lazy(loadContactSection);
 const Footer = lazy(loadFooter);
 const QuickSearchModal = lazy(loadQuickSearchModal);
 
-const OBSERVED_SECTIONS: NavSectionId[] = [
+const OBSERVED_ELEMENT_IDS = [
   'home',
   'about',
   'research',
@@ -46,6 +52,22 @@ const OBSERVED_SECTIONS: NavSectionId[] = [
   'achievements',
   'nobel-laureates',
   'teaching',
+  'student-impact',
+  'gallery',
+  'contact',
+] as const;
+
+const HASH_SECTIONS: NavSectionId[] = [
+  'home',
+  'about',
+  'research',
+  'publications',
+  'innovation',
+  'achievements',
+  'nobel-laureates',
+  'teaching',
+  'testimonials',
+  'student-community',
   'gallery',
   'contact',
 ];
@@ -64,10 +86,17 @@ function SectionFallback({ label }: { label: string }) {
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [activeTab, setActiveTab] = useState<PortfolioTab>('publications');
+  const [activeImpactTab, setActiveImpactTab] = useState<ImpactTabId>('testimonials');
+  const activeImpactTabRef = useRef<ImpactTabId>('testimonials');
   const [selectedTopic, setSelectedTopic] = useState<ResearchTopic>('All');
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [externalSearchQuery, setExternalSearchQuery] = useState<string>('');
   const pendingScrollTargetRef = useRef<string | null>(null);
+
+  const handleImpactTabChange = useCallback((tab: ImpactTabId) => {
+    activeImpactTabRef.current = tab;
+    setActiveImpactTab(tab);
+  }, []);
 
   const scrollToElementId = useCallback((elementId: string, behavior: ScrollBehavior = 'smooth') => {
     const target = document.getElementById(elementId);
@@ -85,6 +114,10 @@ export default function App() {
         setActiveTab('patents');
       } else if (sectionId === 'publications') {
         setActiveTab('publications');
+      } else if (sectionId === 'testimonials') {
+        handleImpactTabChange('testimonials');
+      } else if (sectionId === 'student-community') {
+        handleImpactTabChange('community');
       }
 
       setActiveSection(sectionId);
@@ -106,7 +139,7 @@ export default function App() {
         window.setTimeout(retryScroll, 50);
       }
     },
-    [scrollToElementId],
+    [scrollToElementId, handleImpactTabChange],
   );
 
   const handleSelectResearchTopic = useCallback(
@@ -154,6 +187,7 @@ export default function App() {
         loadAboutSection(),
         loadResearchSection(),
         loadTeachingSection(),
+        loadStudentImpactSection(),
         loadGallerySection(),
         loadContactSection(),
         loadFooter(),
@@ -181,7 +215,15 @@ export default function App() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveSection(entry.target.id as NavSectionId);
+            if (entry.target.id === 'student-impact') {
+              setActiveSection(
+                activeImpactTabRef.current === 'community'
+                  ? 'student-community'
+                  : 'testimonials',
+              );
+            } else {
+              setActiveSection(entry.target.id as NavSectionId);
+            }
           }
         }
       },
@@ -192,7 +234,7 @@ export default function App() {
     );
 
     const observeAvailableSections = () => {
-      for (const id of OBSERVED_SECTIONS) {
+      for (const id of OBSERVED_ELEMENT_IDS) {
         const element = document.getElementById(id);
         if (element && !observedSet.has(element)) {
           observedSet.add(element);
@@ -219,7 +261,12 @@ export default function App() {
   // Support deep-link hash navigation on initial load
   useEffect(() => {
     const hash = window.location.hash.replace('#', '') as NavSectionId;
-    if (hash && OBSERVED_SECTIONS.includes(hash)) {
+    if (hash && HASH_SECTIONS.includes(hash)) {
+      if (hash === 'testimonials') {
+        handleImpactTabChange('testimonials');
+      } else if (hash === 'student-community') {
+        handleImpactTabChange('community');
+      }
       pendingScrollTargetRef.current = hash;
       let attempts = 0;
       const tryInitialScroll = () => {
@@ -234,7 +281,7 @@ export default function App() {
       };
       window.setTimeout(tryInitialScroll, 80);
     }
-  }, [scrollToElementId]);
+  }, [scrollToElementId, handleImpactTabChange]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1E293B] overflow-x-clip">
@@ -275,6 +322,15 @@ export default function App() {
         <div className="section-deferred">
           <Suspense fallback={<SectionFallback label="achievements & Nobel laureates" />}>
             <TeachingAndAchievementsSection />
+          </Suspense>
+        </div>
+
+        <div className="section-deferred">
+          <Suspense fallback={<SectionFallback label="student testimonials & community" />}>
+            <StudentImpactSection
+              activeTab={activeImpactTab}
+              onTabChange={handleImpactTabChange}
+            />
           </Suspense>
         </div>
 

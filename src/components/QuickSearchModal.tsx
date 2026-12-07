@@ -4,11 +4,17 @@ import {
   BriefcaseBusiness,
   ExternalLink,
   FileText,
+  HeartHandshake,
   Lightbulb,
+  MessageSquareQuote,
   Search,
   UserCheck,
   X,
 } from 'lucide-react';
+import {
+  COMMUNITY_MOMENTS,
+  STUDENT_TESTIMONIALS,
+} from '../data/communityAndTestimonials';
 import {
   BOOKS_LIST,
   CONSULTANCY_PROJECTS,
@@ -19,7 +25,15 @@ import { PUBLICATIONS_LIST, getSafeExternalUrl } from '../data/publications';
 import type { NavSectionId } from '../types/portfolio';
 import type { PortfolioTab } from './ResearchAndPublicationsSection';
 
-type ResultCategory = 'All' | 'Papers' | 'Patents' | 'Books' | 'Grants' | 'Profiles';
+type ResultCategory =
+  | 'All'
+  | 'Papers'
+  | 'Patents'
+  | 'Books'
+  | 'Grants'
+  | 'Testimonials'
+  | 'Community'
+  | 'Profiles';
 
 interface SearchEntry {
   id: string;
@@ -46,6 +60,8 @@ const CATEGORIES: ResultCategory[] = [
   'Patents',
   'Books',
   'Grants',
+  'Testimonials',
+  'Community',
   'Profiles',
 ];
 
@@ -54,6 +70,8 @@ const CATEGORY_ICONS = {
   Patents: Lightbulb,
   Books: BookOpen,
   Grants: BriefcaseBusiness,
+  Testimonials: MessageSquareQuote,
+  Community: HeartHandshake,
   Profiles: UserCheck,
 } as const;
 
@@ -120,11 +138,33 @@ export function QuickSearchModal({
       externalUrl: getSafeExternalUrl(prof.url),
     }));
 
+    const testimonialEntries: SearchEntry[] = STUDENT_TESTIMONIALS.map((item) => ({
+      id: `test-${item.id}`,
+      category: 'Testimonials',
+      title: `${item.author} — ${item.contextLabel}`,
+      subtitle: item.quote,
+      meta: `${item.channel} · ${item.role}`,
+      searchText: `${item.author} ${item.role} ${item.contextLabel} ${item.quote} ${item.translationNote ?? ''} ${item.channel}`.toLowerCase(),
+      targetSection: 'testimonials',
+    }));
+
+    const communityEntries: SearchEntry[] = COMMUNITY_MOMENTS.map((item) => ({
+      id: `comm-${item.id}`,
+      category: 'Community',
+      title: item.title,
+      subtitle: item.caption,
+      meta: `${item.theme} · ${item.location}`,
+      searchText: `${item.title} ${item.caption} ${item.theme} ${item.location} ${item.year ?? ''}`.toLowerCase(),
+      targetSection: 'student-community',
+    }));
+
     return [
       ...paperEntries,
       ...patentEntries,
       ...bookEntries,
       ...grantEntries,
+      ...testimonialEntries,
+      ...communityEntries,
       ...profileEntries,
     ];
   }, []);
@@ -201,7 +241,7 @@ export function QuickSearchModal({
               Quick Academic &amp; Patent Finder
             </h2>
             <p className="text-[11px] text-[#E6DFC1]/85">
-              Search 76 research papers, 23 patents, 15 books, 11 grants, and verified IDs
+              Search 76 papers, 23 patents, 15 books, 12 grants, 21 testimonials, and verified IDs
             </p>
           </div>
           <button

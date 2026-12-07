@@ -507,6 +507,10 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     grant: '₹4.00 Lakh',
     title: 'Industry 4.0 Implications on Education 4.0 for Higher Education Institutions',
     details: 'Grant for organizing Global Industry–Academia Confluence (GOC-2021).',
+    technologies: ['Education 4.0', 'Industry 4.0 Frameworks', 'Academic Confluence'],
+    outcome:
+      'Convened national & international academicians, policymakers, and industry leaders on Industry 4.0 curriculum alignment.',
+    photoSrc: '/images/community/c09-industry-security-summit.webp',
   },
   {
     sn: 2,
@@ -514,24 +518,34 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     body: 'All India Council for Technical Education (AICTE)',
     grant: '₹10,000',
     title: 'Assessment & Learning Achievements (SLA-Parakh) Project',
-    details: 'Preparation of Assessment & Learning Achievements question bank.',
+    details: 'Preparation of Assessment & Learning Achievements (Assessment Question Bank).',
+    technologies: ['Outcome-Based Assessment', 'Question Bank Engineering', 'Parakh Rubric'],
+    outcome:
+      'Delivered standardized technical assessment items aligned with AICTE SLA-Parakh benchmarks.',
   },
   {
     sn: 3,
     year: '2016',
-    body: 'CICTAB — VAMNICOM, Pune',
+    body: 'Centre for International Cooperation and Training in Agricultural Banking (CICTAB) — VAMNICOM, Pune',
     grant: '₹46,000',
     title: 'Development and Hosting of CICTAB Website',
     details: 'Centre for International Cooperation and Training in Agricultural Banking portal.',
+    technologies: ['Web Architecture', 'PHP / MySQL', 'Cloud Hosting'],
+    outcome:
+      'Launched & hosted the international agricultural banking training portal connecting cooperative institutions across Asia-Pacific.',
   },
   {
     sn: 4,
     year: '2016',
-    body: 'Akshara Business Services / DDU-GKY (MoRD, Govt. of India)',
+    body: 'Akshara Business Services (P) Ltd. / DDU-GKY (MoRD, Govt. of India)',
     grant: '₹17.31 Lakh',
     title: 'DDU-GKY IT Training Consultancy',
     details:
-      'Placement-linked skill training for rural youth (ages 15–35) under the Ministry of Rural Development.',
+      'Placement-linked skill training initiative of the Ministry of Rural Development, Government of India, uniquely aimed at rural poor youth between 15 and 35 years of age.',
+    technologies: ['IT Skill Enablement', 'Office Automation', 'Placement Readiness'],
+    outcome:
+      'Equipped rural youth (ages 15–35) with job-ready digital competencies and formal career placement pathways.',
+    photoSrc: '/images/community/c02-rural-school-computer-demo.webp',
   },
   {
     sn: 5,
@@ -539,7 +553,12 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     body: 'Hindustan Petroleum Corporation Limited (HPCL)',
     grant: '₹35.96 Lakh',
     title: 'IT Training — Samavesh Flagship Onboarding Program',
-    details: 'Basic IT and management induction training for new HPCL joiners.',
+    details:
+      'Basic IT and management induction training for new joiners of the Samavesh batch of HPCL.',
+    technologies: ['Enterprise IT', 'Management Systems', 'Corporate Induction'],
+    outcome:
+      'Successfully onboarded new HPCL cohorts with foundational enterprise IT and operational workflows.',
+    photoSrc: '/images/community/c08-national-auditorium-cohort.webp',
   },
   {
     sn: 6,
@@ -547,7 +566,11 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     body: 'IIT Bombay (FOSSEE)',
     grant: '₹7,000',
     title: 'Free & Open Source Software — R-Language Lab Migration',
-    details: 'R-Language lab migration project executed with MCA students.',
+    details: 'R-Language lab migration project executed along with MCA students.',
+    technologies: ['R Programming', 'FOSSEE Open Source', 'Statistical Computing'],
+    outcome:
+      'Migrated proprietary statistical lab scripts to open-source R under IIT Bombay FOSSEE guidelines; won Best Spoken Tutorial Award.',
+    photoSrc: '/images/community/c07-iit-bombay-fossee-team.webp',
   },
   {
     sn: 7,
@@ -555,16 +578,23 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     body: 'Pratibha Institute of Business Management, Pune',
     grant: '₹15,000',
     title: 'Software Development Project Guide & Consultancy (MCA)',
-    details: 'Guided software engineering lifecycle for MCA-I project teams.',
+    details: 'Project Guide / Consultancy for MCA-I — Software Development Project.',
+    technologies: ['SDLC Governance', 'Full-Stack Web', 'Software Testing'],
+    outcome:
+      'Mentored MCA-I student cohorts end-to-end through architecture design, testing, and production deployment.',
+    photoSrc: '/images/community/c04-computer-lab-guidance.webp',
   },
   {
     sn: 8,
-    year: '2017',
-    body: 'Softbridge Solutions India & Toshiba Information Systems, Japan',
+    year: '2015',
+    body: 'Softbridge Solutions India Pvt. Ltd. & Toshiba Information Systems, Japan',
     grant: '₹27,000',
     title: 'Japanese Client Semiconductor Training Consultancy',
     details:
-      'Semiconductor Device Fundamentals, Manufacturing & SDLC training for Toshiba client.',
+      'Training on Semiconductor Device Fundamentals, Semiconductor Device Manufacturing, and Software Development Life Cycle to Japanese client.',
+    technologies: ['Semiconductor Fundamentals', 'SDLC', 'Global Delivery'],
+    outcome:
+      'Delivered cross-border technical upskilling connecting semiconductor manufacturing fundamentals with software lifecycle engineering.',
   },
   {
     sn: 9,
@@ -573,21 +603,47 @@ export const CONSULTANCY_PROJECTS: ConsultancyProject[] = [
     grant: '₹20,000',
     title: 'Content Development for M.Sc. Course',
     details: 'Python Programming curriculum and instructional content development.',
+    technologies: ['Python Programming', 'LMS Curriculum', 'Lab Pedagogy'],
+    outcome:
+      'Authored structured postgraduate Python modules, practical assignments, and evaluation rubrics for M.Sc. cohorts.',
   },
   {
     sn: 10,
     year: '2023',
-    body: 'YSM — Centre for Vocational Studies, Ranchi',
+    body: 'YSM — Centre for Vocational Studies, Ranchi, Jharkhand',
     grant: '₹2,200',
     title: 'Research Paper Plagiarism Audit Consultancy',
-    details: 'Plagiarism verification across 23 international conference manuscripts.',
+    details: 'Plagiarism checking across 23 research papers for international conference.',
+    technologies: ['Research Ethics', 'Turnitin / Similarity Audit', 'Editorial QC'],
+    outcome:
+      'Completed formal similarity verification and editorial compliance audits for 23 international conference submissions.',
   },
   {
     sn: 11,
     year: '2023',
     body: 'Maharashtra State Higher & Technical Education & IT Support Centre',
-    grant: '₹10.00 Lakh',
+    grant: '₹10.00 Lakh (In Process)',
     title: 'Centre of Excellence — Entrepreneurship & Incubation Cell',
-    details: 'Establishing student startup incubation and Entrepreneurship Development Cell.',
+    details:
+      'Entrepreneurship Development Cell, Incubation Centre, and student startup enablement.',
+    technologies: ['Startup Incubation', 'IPR & Patent Filing', 'Prototype Mentoring'],
+    outcome:
+      'Institutionalized student venture mentoring, IP filing workflows, and pre-incubation support.',
+    photoSrc: '/images/community/c05-digital-knowledge-intl.webp',
+  },
+  {
+    sn: 12,
+    year: '2023',
+    body: 'Science and Engineering Research Board (SERB), Govt. of India',
+    grant: '₹2.60 Lakh (In Process)',
+    title:
+      'Development of Framework and Software Application for Dissemination of Knowledge on Production of Organic Fertilizers',
+    details:
+      'SERB-supported research software framework and multilingual interactive knowledge platform for organic fertilizer production.',
+    referenceCode: 'SERB SQUID-1973-SK-7428 · File No. CRG/2023/003646/EEC',
+    technologies: ['Knowledge Framework', 'Multilingual Portal', 'Smart Agriculture'],
+    outcome:
+      'Backed by granted Indian Patent #567456 (2025) for multilingual interactive agricultural knowledge dissemination.',
   },
 ];
+

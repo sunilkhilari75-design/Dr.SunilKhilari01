@@ -325,7 +325,11 @@ export function ResearchAndPublicationsSection({
       return (
         proj.title.toLowerCase().includes(normalizedQuery) ||
         proj.body.toLowerCase().includes(normalizedQuery) ||
-        proj.details.toLowerCase().includes(normalizedQuery)
+        proj.details.toLowerCase().includes(normalizedQuery) ||
+        (proj.referenceCode && proj.referenceCode.toLowerCase().includes(normalizedQuery)) ||
+        (proj.outcome && proj.outcome.toLowerCase().includes(normalizedQuery)) ||
+        (proj.technologies &&
+          proj.technologies.some((tech) => tech.toLowerCase().includes(normalizedQuery)))
       );
     });
   }, [normalizedQuery]);
@@ -1350,31 +1354,74 @@ export function ResearchAndPublicationsSection({
             )}
 
             {activeTab === 'grants' && (
-              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
                 {filteredGrants.map((grant) => (
                   <article
                     key={grant.sn}
-                    className="rounded-xl border border-[#E6DFD3] bg-white p-5 flex flex-col justify-between"
+                    className="rounded-xl border border-[#E6DFD3] bg-white overflow-hidden shadow-xs flex flex-col justify-between hover:border-[#B8794B] transition-colors"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-xs text-slate-600 tabular-nums">
-                          Project #{String(grant.sn).padStart(2, '0')} · {grant.year}
-                        </span>
-                        <span className="font-mono text-sm font-bold text-[#0B1D48] tabular-nums">
-                          {grant.grant}
-                        </span>
+                      {grant.photoSrc && (
+                        <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3EFE6] border-b border-[#E6DFD3]">
+                          <SafeImage
+                            src={grant.photoSrc}
+                            alt={grant.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center"
+                            fallbackTitle={grant.title}
+                          />
+                        </div>
+                      )}
+
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-mono text-xs text-slate-600 tabular-nums">
+                            Project #{String(grant.sn).padStart(2, '0')} · {grant.year}
+                          </span>
+                          <span className="font-mono text-sm font-bold text-[#0B1D48] tabular-nums">
+                            {grant.grant}
+                          </span>
+                        </div>
+
+                        <h4 className="font-editorial font-bold text-base sm:text-[17px] text-[#0F172A] leading-snug">
+                          {grant.title}
+                        </h4>
+
+                        <p className="text-xs font-semibold text-[#B8794B]">
+                          {grant.body}
+                        </p>
+
+                        {grant.referenceCode && (
+                          <p className="font-mono text-[11px] font-semibold text-[#481525] bg-[#FAF8F4] border border-[#E6DFD3] rounded-md px-2.5 py-1 inline-block">
+                            {grant.referenceCode}
+                          </p>
+                        )}
+
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                          {grant.details}
+                        </p>
+
+                        {grant.outcome && (
+                          <p className="text-xs text-[#0B1D48] bg-[#FAF8F4] border-l-2 border-[#C69A58] px-3 py-2 rounded-r-md leading-relaxed">
+                            <span className="font-bold">Outcome: </span>
+                            {grant.outcome}
+                          </p>
+                        )}
                       </div>
-                      <h4 className="mt-2 font-semibold text-base text-[#0F172A]">
-                        {grant.title}
-                      </h4>
-                      <p className="mt-1 text-xs font-semibold text-[#B8794B]">
-                        {grant.body}
-                      </p>
-                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                        {grant.details}
-                      </p>
                     </div>
+
+                    {grant.technologies && grant.technologies.length > 0 && (
+                      <div className="px-5 pb-4 pt-2 border-t border-[#E6DFD3]/70 flex flex-wrap gap-1.5">
+                        {grant.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E6DFD3] text-[11px] font-medium text-[#0B1D48]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
@@ -1492,7 +1539,7 @@ export function ResearchAndPublicationsSection({
               Sponsored R&amp;D &amp; Training Grants
             </p>
             <h2 className="mt-2 font-editorial font-bold text-3xl sm:text-4xl text-[#0B1D48]">
-              Research &amp; consultancy grants of ₹68.54 lakh
+              Research &amp; consultancy grants of ₹71.14 lakh
             </h2>
           </div>
 
@@ -1543,7 +1590,7 @@ export function ResearchAndPublicationsSection({
                   onClick={() => jumpToDirectoryTab('grants')}
                   className="text-xs font-semibold text-[#641E32] hover:text-[#B8794B] underline underline-offset-4"
                 >
-                  All 11 grants ↑
+                  All {CONSULTANCY_PROJECTS.length} grants ↑
                 </button>
               </div>
 

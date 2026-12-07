@@ -39,8 +39,9 @@ export const PROFILE = {
     '/assets/aistudio/Research_Papers_Details_By_Dr.Sunil_Khilari_-2027__2__0022cc01.pdf',
   ugcCareProofPdfUrl:
     '/assets/aistudio/Screenshot_of_UGC_Care_Proof_edfdc229.pdf',
+  lastUpdated: 'Last updated: December 2026',
   grantsReconciliationNote:
-    '₹52 Lakh core sponsored & institutional grant summary (itemized ledger reaches ₹68.54 lakh across all 11 consultancy & government-funded projects in the 2026 CV).',
+    '₹52 Lakh core sponsored & institutional grant summary (itemized ledger reaches ₹71.14 lakh across all 12 consultancy & training projects, including SERB Govt. of India).',
 } as const;
 
 export const ACADEMIC_PROFILES: AcademicProfileItem[] = [
@@ -149,7 +150,7 @@ export const HERO_KPI_METRICS: ImpactMetric[] = [
     numericTarget: 52,
     suffix: ' Lakhs',
     label: 'Research Project Grants',
-    detail: 'AICTE, HPCL, MoRD DDU-GKY, Govt. of Maharashtra',
+    detail: 'AICTE, SERB, HPCL, MoRD DDU-GKY, Govt. of Maharashtra',
     accent: 'green',
   },
 ];
@@ -461,13 +462,14 @@ export const GRANTS_CHART_DATA = [
   { label: 'DDU-GKY skill training, MoRD (2016)', amount: 17 },
   { label: 'Centre of Excellence, Govt. of Maharashtra (2023)', amount: 10 },
   { label: 'AICTE conference grant (2021)', amount: 4 },
+  { label: 'SERB Govt. of India Organic Fertilizer App (2023)', amount: 2.6 },
   { label: 'Seven smaller industry & academic projects', amount: 1.5 },
 ] as const;
 
 export const FUNDING_PARTNERS = [
   {
     category: 'Government',
-    partners: 'AICTE · MoRD (DDU-GKY) · Govt. of Maharashtra · VAMNICOM',
+    partners: 'AICTE · SERB (DST) · MoRD (DDU-GKY) · Govt. of Maharashtra · VAMNICOM',
     accent: 'green' as const,
   },
   {
@@ -491,7 +493,7 @@ export const AWARDS_LIST: AwardItem[] = [
     description:
       'International recognition for efforts taken to elevate the collective discourse around excellence in digital education.',
     imageSrc: '/images/portraits/portrait-award.webp',
-    imageAlt: 'Dr. Sunil Khilari honored for academic excellence',
+    imageAlt: 'Dr. Sunil Khilari recognized for digital education and academic leadership',
   },
   {
     title: 'Best Employee Award',
